@@ -1,6 +1,6 @@
 /* يعمل البرنامج بدون إنترنت، ويُنزّل كل إصدار جديد في الخلفية.
    الإصدار الجديد لا يعمل حتى يضغط المستخدم «حدّث الآن» داخل البرنامج. */
-const VERSION = "25.2";
+const VERSION = "26";
 const CACHE = "timetable-v" + VERSION;
 const FILES = [
   "./", "index.html", "app.js", "manifest.webmanifest",
