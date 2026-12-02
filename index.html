@@ -122,6 +122,24 @@ section{padding:72px 0}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:0 0 14px;color:var(--muted)}
 
+/* suggestions */
+.sug{max-width:720px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px 22px;box-shadow:var(--shadow)}
+.sug .types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sug .types label{position:relative}
+.sug .types input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sug .types span{display:block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font-weight:700;color:var(--muted)}
+.sug .types input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.sug .types input:focus-visible+span{outline:3px solid var(--gold)}
+.sug textarea,.sug input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sug textarea{min-height:130px;resize:vertical}
+.sug textarea:focus,.sug input[type=text]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.sug .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.sug .lbl{display:block;font-weight:700;margin-bottom:6px}
+.sug .hint{font-size:14px;color:var(--muted);margin:10px 0 0;text-align:center}
+.sug .err{color:#b8501a;font-weight:700;font-size:14px;min-height:1.5em;margin:6px 0 0}
+.sug .btn{width:100%;border:0;cursor:pointer;font-family:inherit}
+@media(max-width:520px){.sug .two{grid-template-columns:1fr}}
+
 footer{background:var(--green-d);color:var(--gold-l);text-align:center;padding:28px 16px 90px;font-size:15px}
 footer a{color:#fff;font-weight:700}
 footer .fb{margin-bottom:10px}
@@ -143,6 +161,7 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
       <a href="#features">المميزات</a>
       <a href="#offer">التجربة المجانية</a>
       <a href="#faq">الأسئلة</a>
+      <a href="#suggest">اقتراحاتك</a>
     </nav>
     <a class="btn btn-gold" href="app/">افتح البرنامج</a>
   </div>
@@ -279,6 +298,36 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
   </div>
 </section>
 
+<section id="suggest" class="feat">
+  <div class="wrap">
+    <div class="sec-h">
+      <span class="tag">💡 رأيك يهمنا</span>
+      <h2>اقتراحاتك</h2>
+      <p>عندك فكرة تسهّل شغلك، أو لقيت مشكلة؟ اكتبها هنا وتوصلنا على الواتساب، ونطوّر البرنامج على كلامكم.</p>
+    </div>
+    <form class="sug" id="sugForm" novalidate>
+      <div class="types" role="radiogroup" aria-label="نوع الرسالة">
+        <label><input type="radio" name="t" value="اقتراح" checked><span>💡 اقتراح</span></label>
+        <label><input type="radio" name="t" value="مشكلة"><span>🐞 مشكلة</span></label>
+        <label><input type="radio" name="t" value="سؤال"><span>❓ سؤال</span></label>
+        <label><input type="radio" name="t" value="شكر"><span>🌟 شكر</span></label>
+      </div>
+      <label class="lbl" for="sugText">اكتب اقتراحك</label>
+      <textarea id="sugText" placeholder="مثال: أبي البرنامج يرسل جدول الانتظار للمعلم تلقائي كل صباح…" maxlength="1500"></textarea>
+      <div class="two">
+        <div><label class="lbl" for="sugName">اسمك (اختياري)</label><input type="text" id="sugName" autocomplete="name"></div>
+        <div><label class="lbl" for="sugSchool">مدرستك (اختياري)</label><input type="text" id="sugSchool" autocomplete="organization"></div>
+      </div>
+      <button class="btn btn-green" type="submit">
+        <svg class="wa-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+        أرسل على الواتساب
+      </button>
+      <p class="err" id="sugErr" role="alert"></p>
+      <p class="hint">يفتح لك الواتساب والرسالة جاهزة، بس اضغط إرسال.</p>
+    </form>
+  </div>
+</section>
+
 <footer>
   <div class="fb"><img src="assets/brand/rafeeq-mark.svg" alt="" width="64" height="64" style="margin:0 auto 6px;border-radius:16px"><b>رفيق مدرستي</b><span>أدوات تخفف الشغل اليومي عن إدارات المدارس ومعلميها.</span></div>
   <div>للتواصل واتساب: <a class="wa" href="#" data-msg="السلام عليكم، عندي استفسار عن برامج رفيق مدرستي" dir="ltr">0538847359</a></div>
@@ -291,6 +340,19 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
 </a>
 
 <script>
+  // نموذج الاقتراحات: يفتح الواتساب برسالة مرتّبة
+  document.getElementById("sugForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = (document.querySelector("#sugForm input[name=t]:checked") || {}).value || "اقتراح";
+    var txt = document.getElementById("sugText").value.trim();
+    var name = document.getElementById("sugName").value.trim(), school = document.getElementById("sugSchool").value.trim();
+    var err = document.getElementById("sugErr");
+    if (txt.length < 3) { err.textContent = "اكتب اقتراحك أول 🙏"; document.getElementById("sugText").focus(); return; }
+    err.textContent = "";
+    var msg = "*" + t + " · الجدول المدرسي (رفيق مدرستي)*\n\n" + txt +
+      (name ? "\n\n👤 " + name : "") + (school ? "\n🏫 " + school : "") + "\n\n— من الموقع";
+    window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  });
   // روابط الواتساب برسالة جاهزة
   var WA = "966538847359";
   document.querySelectorAll("a.wa").forEach(function (a) {
