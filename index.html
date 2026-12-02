@@ -2,6 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+  // فُتح من أيقونة على الشاشة الرئيسية (وضع التطبيق)؟ ادخل البرنامج مباشرة بدل الموقع
+  (function () {
+    try {
+      var installed = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
+      if (installed && !/[?&]site\b/.test(location.search)) location.replace("app/" + location.hash);
+    } catch (e) {}
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رفيق مدرستي | الجدول المدرسي وتغطية الغياب بثانية</title>
 <meta name="description" content="رفيق مدرستي: برنامج الجدول المدرسي، إنشاء الجدول تلقائيًا، تغطية الغياب والاستئذان بثانية، التقرير اليومي، المناوبة، وإرسال الجداول بالواتساب. جرّبه ببلاش لمدة شهر.">
