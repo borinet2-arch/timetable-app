@@ -58,9 +58,9 @@
 .qsdots { display: flex; gap: 6px; margin-top: 6px; } .qsdots i { width: 8px; height: 8px; border-radius: 99px; background: #e2d6b8; } .qsdots i.on { width: 26px; background: #1f5f47; }
 .qstbl { overflow-x: auto; border: 1px solid #e2d6b8; border-radius: 12px; flex: none; }
 #modal .qsnotes, #modal .qsgr, #modal .wzcounts { flex: none; }
-.qstbl table { min-width: 560px; width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.qstbl table { min-width: 0; width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .qstbl th { background: #1f5f47; color: #f6ecd2; padding: 6px; font-weight: 700; white-space: nowrap; } .qstbl th small { font-weight: 400; opacity: .85; }
-.qstbl td { padding: 6px; border-top: 1px solid #efe6cf; text-align: center; white-space: nowrap; } .qstbl tr:nth-child(even) td { background: #f6f0e2; }
+.qstbl td { padding: 6px 4px; border-top: 1px solid #efe6cf; text-align: center; } .qstbl tr:nth-child(even) td { background: #f6f0e2; }
 .qsdim { color: #b5ab90; }
 .qsnotes { margin: 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.9; }
 .qsgr { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
@@ -683,7 +683,7 @@ header.banner { position: relative; padding-top: 56px; }
 <body>
 <div class="wrap">
   <header class="banner">
-    <span class="verbadge" id="verBadge">الإصدار 26 <small><bdi dir="ltr">02/12/2026</bdi></small></span>
+    <span class="verbadge" id="verBadge">الإصدار 27 <small><bdi dir="ltr">02/12/2026</bdi></small></span>
     <h1 id="schoolName">الجدول المدرسي</h1>
     <p id="pageTitle"></p>
   </header>
@@ -710,6 +710,7 @@ header.banner { position: relative; padding-top: 56px; }
       <button class="btn" id="btnPrefs" type="button">التفضيلات</button>
       <button class="btn" id="btnLock" type="button">🔓 قفل الجدول</button>
       <button class="btn" id="btnBackup" type="button">💾 نسخة احتياطية</button>
+      <button class="btn" id="btnTour" type="button">❔ جولة تعريفية</button>
     </div>
   </nav>
 
@@ -3849,7 +3850,7 @@ function genPlan(inp, ms) {
     return head + (only ? rest.map(o).join("") : group("باقي المعلمين", rest));
   }
   /* ---------- معالج إعداد المدرسة ---------- */
-  var WZ = { on: false, step: 1, g: 0 }, VER = "26";
+  var WZ = { on: false, step: 1, g: 0 }, VER = "27";
   var WZT = ["", "بيانات المدرسة", "الصفوف والفصول", "أوقات الدوام", "المعلمون والمواد والإسناد", "المراجعة وإنشاء الجدول"];
   function rosterAll() {
     var seen = {}, out = [];
@@ -4287,40 +4288,42 @@ function genPlan(inp, ms) {
      الجولة التعريفية ← ملف واحد (اسم المعلم، التخصص، المادة، الصف، الفصول) ← مراجعة ← إنشاء كل شيء والجدول */
   var QS = { tables: null, plan: null }, TOUR_KEY = "school-timetable-tour-seen";
   var TOUR = [
-    ["👋", "أهلًا بك في الجدول المدرسي", "برنامج يسوي جدول مدرستك كامل <b>بدون تعارض</b>، ويوزّع حصص الغياب والاستئذان والانتظار، ويطبع ويرسل الجداول للمعلمين."],
-    ["📄", "جهّز ملف Excel واحد", "فيه لكل معلم: <b>اسمه، تخصصه، المادة، الصف، الفصول</b>.<br>سطر لكل مادة يدرّسها، ويتكرر اسمه إذا يدرّس أكثر من مادة أو أكثر من صف."],
-    ["⚡", "ارفعه والبرنامج يسوي الباقي", "يتعرّف على الصفوف وعدد الفصول، ويوزّع المواد حسب الخطة الدراسية، ويُنشئ الجدول تلقائيًا. <b>ما تعبّي شيء يدويًا.</b>"],
-    ["🛠️", "وبعدها كل شيء مرن", "تبدّل الحصص بالسحب، وتضيف تفضيلات المعلمين، وتغطي الغياب والاستئذان بثانية، وتطبع PDF أو ترسل بالواتساب."]];
+    ["👋", "أهلًا بك في الجدول المدرسي", "برنامج يسوي جدول مدرستك كامل <b>بدون تعارض</b>، ويخفف عنك شغل الغياب والانتظار والطباعة. خذ جولة سريعة 👇"],
+    ["📄", "ملف Excel بسيط… والجدول جاهز", "<b>4 أعمدة فقط:</b> اسم المعلم، المادة، الصف، الفصول.<br>ترفعه، والبرنامج يتعرّف على الصفوف ويوزّع المواد ويسوي الجدول."],
+    ["🩹", "غاب معلم أو استأذن؟", "من <b>«تغطية الغياب»</b> اختر اسمه، والبرنامج يوزّع حصصه على المعلمين الفاضين بثانية، ويطلع لك التقرير اليومي جاهز للتوقيع."],
+    ["📄", "اطبع وأرسل بضغطة", "جداول الفصول والمعلمين PDF بأحجام A4 و A3، وكل معلم يوصله جدوله على <b>الواتساب</b>."],
+    ["🛠️", "وكل شيء مرن", "اسحب أي حصة لتبديلها، واضبط تفضيلات المعلمين، وعدّل أي شيء من <b>«إعداد المدرسة»</b>. وترجع لهذي الجولة من زر <b>«❔ جولة تعريفية»</b>."]];
   function tourSeen() { try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {} }
   function tourWas() { try { return !!localStorage.getItem(TOUR_KEY); } catch (e) { return true; } }
+  function fresh() { return !state.setupDone && !cellCount(); }
   function tour(i) {
     i = i || 0; var T = TOUR[i], last = i === TOUR.length - 1; WZ.on = true;
     openModal("<div class='qstour'><div class='qsico' aria-hidden='true'>" + T[0] + "</div><h2 id='mTitle'>" + T[1] + "</h2><div class='sub'>" + T[2] + "</div>" +
       "<div class='qsdots' aria-label='الخطوة " + (i + 1) + " من " + TOUR.length + "'>" + TOUR.map(function (_, k) { return "<i" + (k === i ? " class='on'" : "") + "></i>"; }).join("") + "</div></div>" +
-      "<div class='actions'><div class='grp'><button type='button' class='btn primary' id='tuNext'>" + (last ? "⚡ ابدأ بملف Excel" : "التالي ←") + "</button>" + (i ? "<button type='button' class='btn' id='tuBack'>السابق</button>" : "") + "</div><button type='button' class='btn' id='tuSkip'>تخطّي</button></div>", false);
-    $("tuNext").onclick = function () { if (last) { tourSeen(); qsFile(); } else tour(i + 1); };
+      "<div class='actions'><div class='grp'><button type='button' class='btn primary' id='tuNext'>" + (last ? (fresh() ? "⚡ ابدأ بملف Excel" : "يلا نبدأ 👍") : "التالي ←") + "</button>" + (i ? "<button type='button' class='btn' id='tuBack'>السابق</button>" : "") + "</div><button type='button' class='btn' id='tuSkip'>تخطّي</button></div>", false);
+    $("tuNext").onclick = function () { if (!last) { tour(i + 1); return; } tourSeen(); if (fresh()) qsFile(); else { WZ.on = false; closeModal(); render(); } };
     if ($("tuBack")) $("tuBack").onclick = function () { tour(i - 1); };
-    $("tuSkip").onclick = function () { tourSeen(); welcome(true); };
+    $("tuSkip").onclick = function () { tourSeen(); if (fresh()) welcome(true); else { WZ.on = false; closeModal(); render(); } };
   }
 
-  var QCOLS = ["اسم المعلم", "التخصص", "المادة", "الصف", "الفصول", "الحصص الأسبوعية"];
-  var QEX = [["خالد علي", "رياضيات", "الرياضيات", "الأول المتوسط", "1، 2، 3", ""], ["خالد علي", "رياضيات", "الرياضيات", "الثاني المتوسط", "1", ""],
-    ["سعيد أحمد", "لغة إنجليزية", "انجليزي", "الأول المتوسط", "الكل", ""], ["فهد محمد", "علوم", "العلوم", "الثاني المتوسط", "1، 2", ""]];
+  var QCOLS = ["اسم المعلم", "المادة", "الصف", "الفصول"];
+  var QEX = [["خالد علي", "رياضيات", "أول متوسط", "1، 2، 3"], ["خالد علي", "رياضيات", "ثاني متوسط", "1"], ["سعيد أحمد", "انجليزي", "أول متوسط", ""]];
   function qsTpl() {
-    return bookBlob([{ name: "المعلمون", rows: [QCOLS].concat(QEX), w: [24, 18, 26, 22, 14, 18], text: [4] },
+    return bookBlob([{ name: "المعلمون", rows: [QCOLS].concat(QEX), w: [26, 22, 20, 16], text: [3] },
       { name: "طريقة التعبئة", rows: [["العمود", "وش تكتب فيه"],
-        ["اسم المعلم", "اسم المعلم. يتكرر في سطر جديد لكل مادة أو صف يدرّسه"], ["التخصص", "تخصص المعلم (اختياري)"],
-        ["المادة", "اسم المادة. يُفهم حتى لو مختصر: رياضيات، انجليزي، قرآن، حاسب…"], ["الصف", "مثل: الأول المتوسط، الثاني الثانوي، الثالث الابتدائي"],
-        ["الفصول", "أرقام الفصول التي يدرّسها في هذا الصف: 1، 2، 3 أو «الكل»"], ["الحصص الأسبوعية", "اختياري: إذا تركته يؤخذ من الخطة الدراسية"],
-        ["", ""], ["ملاحظة", "احذف أسطر المثال، ورتّب الأعمدة كما تحب. أكبر رقم فصل في كل صف = عدد فصوله"]], w: [20, 80] }]);
+        ["اسم المعلم", "اسمه. إذا يدرّس أكثر من مادة أو صف، اكتبه في سطر جديد"],
+        ["المادة", "اسمها حتى لو مختصر: رياضيات، عربي، انجليزي، قرآن، حاسب…"],
+        ["الصف", "مثل: أول متوسط، ثاني ثانوي"],
+        ["الفصول", "أرقام الفصول: 1، 2، 3. فاضية = كل فصول الصف"],
+        ["", ""], ["ملاحظة", "احذف أسطر المثال واكتب معلميك. أكبر رقم فصل في كل صف = عدد فصوله"]], w: [16, 70] }]);
   }
   function qsFile() {
     WZ.on = true;
     if (isLocked()) { openModal("<h2 id='mTitle'>الجدول مقفل 🔒</h2><div class='sub'>افتح القفل أولًا من زر «🔒 فتح القفل».</div><div class='actions'><button type='button' class='btn' id='qsBack'>رجوع</button></div>", false); $("qsBack").onclick = closeModal; return; }
-    var h = "<h2 id='mTitle'>⚡ ابدأ بملف Excel واحد</h2><div class='sub'>جهّز ملفًا فيه هذه الأعمدة، <b>سطر لكل مادة يدرّسها المعلم</b>. البرنامج يتعرّف على الصفوف والفصول ويسوي الباقي.</div>" +
-      "<div class='qstbl'><table><thead><tr>" + QCOLS.map(function (c, i) { return "<th>" + c + (i === 1 || i === 5 ? " <small>(اختياري)</small>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    var h = "<h2 id='mTitle'>⚡ ابدأ بملف Excel واحد</h2><div class='sub'>ملف فيه <b>4 أعمدة فقط</b>، وسطر لكل مادة يدرّسها المعلم. والبرنامج يسوي الباقي.</div>" +
+      "<div class='qstbl'><table><thead><tr>" + QCOLS.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr></thead><tbody>" +
       QEX.slice(0, 3).map(function (r) { return "<tr>" + r.map(function (v) { return "<td>" + (v ? esc(v) : "<span class='qsdim'>—</span>") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
-      "<ul class='qsnotes'><li><b>الفصول:</b> أرقام مثل 1، 2، 3 أو «الكل». أكبر رقم في كل صف = عدد فصوله.</li><li><b>الحصص الأسبوعية</b> اختيارية: إذا تركتها تؤخذ من الخطة الدراسية.</li><li>ترتيب الأعمدة ما يهم، وأسماء المواد تُفهم حتى لو مختصرة: رياضيات، انجليزي، قرآن، حاسب.</li></ul>" +
+      "<ul class='qsnotes'><li><b>الفصول:</b> 1، 2، 3. اتركها <b>فاضية</b> إذا يدرّس كل فصول الصف.</li><li>المواد تُفهم حتى لو مختصرة، والحصص تؤخذ من الخطة الدراسية.</li></ul>" +
       "<div class='xlbtns'><label class='btn primary imPick'>📂 ارفع الملف<input type='file' id='qsIn'></label><button type='button' class='btn' id='qsTplB'>📄 نزّل قالبًا جاهزًا</button></div>" +
       "<details class='xlpaste'><summary>ما انفتحت نافذة الملفات؟ الصق الجدول من Excel</summary><textarea id='qsPaste' rows='4' dir='rtl' aria-label='لصق الجدول' placeholder='حدّد الجدول في Excel مع صف العناوين، انسخه، والصقه هنا'></textarea><button type='button' class='btn' id='qsReadB'>📋 قراءة الملصق</button></details>" +
       "<div class='wzsum' id='qsMsg' role='status'></div>" +
@@ -4372,7 +4375,7 @@ function genPlan(inp, ms) {
         var k = (st || "?") + o;
         if (!G[k]) { G[k] = { raw: gv, st: st, o: o, max: 0, all: false }; keys.push(k); }
         var c = String(at(r, M.c) || "");
-        if (/^\s*(الكل|كل|جميع)/.test(c)) G[k].all = true; else secNums(c).forEach(function (n) { if (n > G[k].max && n <= 20) G[k].max = n; });
+        if (!c.trim() || /^\s*(الكل|كل|جميع)/.test(c)) G[k].all = true; else secNums(c).forEach(function (n) { if (n > G[k].max && n <= 20) G[k].max = n; });
       });
     });
     if (!keys.length) throw new Error(bad.length ? "ما فهمت أسماء الصفوف: " + names5(bad) + ". اكتبها مثل «الأول المتوسط» أو «الثاني الثانوي»" : "ما لقيت الأعمدة المطلوبة. لازم يكون في الملف: اسم المعلم، المادة، الصف، الفصول. نزّل القالب الجاهز واملأه");
@@ -4407,7 +4410,7 @@ function genPlan(inp, ms) {
       var G2 = qsGrades(P, st), s2 = G2.some(function (g) { return g.st === "s"; });
       $("qsTerm").innerHTML = s2 ? "<div class='field'><label for='qsT'>الفصل الدراسي (لمواد الثانوية من الخطة)</label><select id='qsT' class='sel'><option value='1'" + (P.term === 1 ? " selected" : "") + ">الفصل الدراسي الأول</option><option value='2'" + (P.term === 2 ? " selected" : "") + ">الفصل الدراسي الثاني</option></select></div>" : "";
       $("qsGr").innerHTML = G2.map(function (g, i) {
-        var n = g.max || 1, warn = !g.max ? "<small class='bad'>" + (g.all ? "كتبت «الكل» فقط: حدّد العدد" : "ما لقيت أرقام فصول") + "</small>" : "";
+        var n = g.max || 1, warn = !g.max ? "<small class='bad'>ما لقيت أرقام فصول: حدّد العدد</small>" : "";
         return "<label class='qsrow'><span>" + esc(g.name) + warn + "</span><input type='number' class='sel qsn' data-i='" + i + "' min='1' max='20' inputmode='numeric' value='" + n + "' aria-label='عدد فصول " + esc(g.name) + "'></label>";
       }).join("");
       sum(); QS.cur = G2;
@@ -4444,10 +4447,14 @@ function genPlan(inp, ms) {
     var fixed = tables.map(function (t) {
       var i = uniHeader(t); if (i < 0) return t;
       var hd = t[i].map(nz), M = uniMap(hd), lastG = "", out = t.slice(0, i + 1);
+      /* لا يوجد عمود «الفصول»: نضيفه بعد أطول سطر، وكل الأسطر = كل الفصول */
+      if (M.c < 0) { M.c = t.reduce(function (a, r) { return Math.max(a, r.length); }, 0); var hr = t[i].slice(); while (hr.length < M.c) hr.push(""); hr.push("الفصول"); out[i] = hr; }
       t.slice(i + 1).forEach(function (r0) {
         var r = r0.slice(); while (r.length <= Math.max(M.g, M.s)) r.push("");
         var gv = String(r[M.g] || "").trim(); if (gv) lastG = gv; else gv = lastG;
         var name = byRaw[nz(gv)]; if (name) r[M.g] = name;
+        while (r.length <= M.c) r.push("");
+        if (!String(r[M.c] || "").trim()) r[M.c] = "الكل";
         var gi = name ? gradeByName(name) : -1, s = cleanStr(r[M.s]);
         if (gi >= 0 && s) {
           var m = qsMatch(s, state.grades[gi].subjects.map(function (x) { return x.name; }));
@@ -5698,6 +5705,7 @@ function genPlan(inp, ms) {
   $("btnSubjects").onclick = function () { if (!lockedMsg()) manageSubjects(); };
   $("btnLock").onclick = lockDialog;
   $("btnBackup").onclick = backupDialog;
+  $("btnTour").onclick = function () { tour(0); };
   $("btnSwap").onclick = swapDialog;
   document.addEventListener("change", function (e) { var t = e.target; if (!t.classList || !t.classList.contains("hin")) return; if (lockedMsg() || !setHeader(t.dataset.h, t.value)) { render(); return; } toast("تم الحفظ"); });
   $("btnExport").onclick = exportDialog;
@@ -5759,7 +5767,7 @@ function genPlan(inp, ms) {
   g.addEventListener("dragend", function () { dragKey = null; render(); });
 
   render();
-  licReady = licLoad(); licReady.then(function () { render(); if (!WZ.on && !state.setupDone && !cellCount()) welcome(); try { if (sessionStorage.getItem(STORE + "-wiped")) { sessionStorage.removeItem(STORE + "-wiped"); toast("تم مسح جميع البيانات"); } } catch (e) {} });
+  licReady = licLoad(); licReady.then(function () { render(); if (!WZ.on && !state.setupDone && !cellCount()) welcome(); else if (!WZ.on && !tourWas()) tour(0); try { if (sessionStorage.getItem(STORE + "-wiped")) { sessionStorage.removeItem(STORE + "-wiped"); toast("تم مسح جميع البيانات"); } } catch (e) {} });
   setInterval(render, 60000); // تحديث إبراز الحصة الحالية
 })();
 </script>
