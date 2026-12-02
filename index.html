@@ -131,6 +131,15 @@ section{padding:72px 0}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:0 0 14px;color:var(--muted)}
 
+/* install */
+.inst-tabs{display:flex;justify-content:center;gap:10px;margin:0 0 18px}
+.inst-tabs button{font:inherit;font-weight:800;font-size:17px;border-radius:999px;padding:10px 24px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.inst-tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.inst-img{max-width:540px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+.inst-img img{width:100%}
+.inst-img img[hidden]{display:none}
+.inst-cta{text-align:center;margin-top:22px}
+
 /* suggestions */
 .sug{max-width:720px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px 22px;box-shadow:var(--shadow)}
 .sug .types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -169,6 +178,7 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
       <a href="#absence">تغطية الغياب</a>
       <a href="#features">المميزات</a>
       <a href="#offer">التجربة المجانية</a>
+      <a href="#install">التثبيت</a>
       <a href="#faq">الأسئلة</a>
       <a href="#suggest">اقتراحاتك</a>
     </nav>
@@ -292,11 +302,30 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
   </div>
 </section>
 
+<section id="install">
+  <div class="wrap">
+    <div class="sec-h">
+      <span class="tag">📲 دقيقة وحدة</span>
+      <h2>طريقة التثبيت على الجوال</h2>
+      <p>ثبّته مثل أي تطبيق، وتطلع لك أيقونته على الشاشة، ويشتغل حتى بدون إنترنت.</p>
+    </div>
+    <div class="inst-tabs" role="tablist" aria-label="نوع الجوال">
+      <button type="button" role="tab" id="tabIos" aria-selected="true" aria-controls="imgIos">آيفون</button>
+      <button type="button" role="tab" id="tabAnd" aria-selected="false" aria-controls="imgAnd">أندرويد</button>
+    </div>
+    <div class="inst-img">
+      <img id="imgIos" role="tabpanel" aria-labelledby="tabIos" src="assets/install-ios.jpg" alt="خطوات التثبيت على الآيفون: افتح الرابط في Safari واضغط زر المشاركة، اختر إضافة إلى الشاشة الرئيسية، اضغط إضافة، وتظهر أيقونة الجدول" loading="lazy">
+      <img id="imgAnd" role="tabpanel" aria-labelledby="tabAnd" src="assets/install-android.jpg" alt="خطوات التثبيت على الأندرويد: افتح الرابط في Chrome واضغط القائمة، اختر تثبيت التطبيق، اضغط تثبيت، وتظهر أيقونة الجدول" loading="lazy" hidden>
+    </div>
+    <div class="inst-cta"><a class="btn btn-green" href="app/">📲 افتح البرنامج وثبّته</a></div>
+  </div>
+</section>
+
 <section id="faq" style="padding-top:20px">
   <div class="wrap">
     <div class="sec-h"><h2>أسئلة تتكرر</h2></div>
     <div class="faq">
-      <details><summary>هل يشتغل على الجوال؟</summary><p>إيه، يشتغل على الجوال والآيباد والكمبيوتر من المتصفح. وتقدر تثبّته كتطبيق: في الآيفون من زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وفي الأندرويد من القائمة ⋮ ← «تثبيت التطبيق».</p></details>
+      <details><summary>هل يشتغل على الجوال؟</summary><p>إيه، يشتغل على الجوال والآيباد والكمبيوتر من المتصفح. وتقدر تثبّته كتطبيق: في الآيفون من زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وفي الأندرويد من القائمة ⋮ ← «تثبيت التطبيق». <a href="#install">شوف الصور</a>.</p></details>
       <details><summary>يحتاج إنترنت؟</summary><p>أول مرة بس. بعدها يشتغل حتى لو النت مقطوع.</p></details>
       <details><summary>وين تنحفظ بياناتي؟</summary><p>في جهازك نفسه، ما ترفع لأي سيرفر. ولنقلها لجهاز ثاني استخدم زر «💾 نسخة احتياطية».</p></details>
       <details><summary>كيف أفعّل البرنامج؟</summary><p>كلمنا على الواتساب ونرسل لك رمز تفعيل باسم مدرستك. تلصقه في زر «🔑 تفعيل النسخة» وخلاص.</p></details>
@@ -349,6 +378,13 @@ footer .copy{margin-top:8px;opacity:.75;font-size:13.5px}
 </a>
 
 <script>
+  // تبويب طريقة التثبيت: يفتح على نوع جوال الزائر
+  (function () {
+    var ti = document.getElementById("tabIos"), ta = document.getElementById("tabAnd"), ii = document.getElementById("imgIos"), ia = document.getElementById("imgAnd");
+    function pick(android) { ti.setAttribute("aria-selected", !android); ta.setAttribute("aria-selected", android); ii.hidden = android; ia.hidden = !android; }
+    ti.onclick = function () { pick(false); }; ta.onclick = function () { pick(true); };
+    if (/Android/i.test(navigator.userAgent)) pick(true);
+  })();
   // نموذج الاقتراحات: يفتح الواتساب برسالة مرتّبة
   document.getElementById("sugForm").addEventListener("submit", function (e) {
     e.preventDefault();
