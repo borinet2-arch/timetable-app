@@ -1,18 +1,38 @@
-/* يعمل التطبيق بدون إنترنت: يحفظ كل ملفاته عند أول فتح */
-const CACHE = "timetable-v4";
+/* يعمل البرنامج بدون إنترنت، ويُنزّل كل إصدار جديد في الخلفية.
+   الإصدار الجديد لا يعمل حتى يضغط المستخدم «حدّث الآن» داخل البرنامج. */
+const VERSION = "25";
+const CACHE = "timetable-v" + VERSION;
 const FILES = [
-  "./", "index.html", "app-shim.js", "manifest.webmanifest",
+  "./", "index.html", "app.js", "manifest.webmanifest",
   "vendor/html2canvas.min.js", "vendor/jspdf.umd.min.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-180.png"
 ];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+
+self.addEventListener("install", e => {
+  // نحمّل الملفات من الشبكة مباشرة، لا من ذاكرة المتصفح، حتى لا يخلط إصداران
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith("timetable-") && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// زر «حدّث الآن» في البرنامج يرسل هذه الرسالة
+self.addEventListener("message", e => { if (e.data === "SKIP_WAITING") self.skipWaiting(); });
+
 self.addEventListener("fetch", e => {
-  const req = e.request; if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  // الصفحة: من الشبكة أولاً لتصل التحديثات، ومن الذاكرة عند انقطاع الإنترنت
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  // ملف الإصدارات يُقرأ من الشبكة دائمًا
+  if (url.pathname.endsWith("/version.json")) return;
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); return r; }).catch(() => caches.match("index.html")));
+    e.respondWith(caches.open(CACHE).then(c => c.match("./").then(h => h || fetch(req))));
     return;
   }
-  e.respondWith(caches.match(req).then(h => h || fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })));
+  e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(h => h || fetch(req).then(r => {
+    if (r.ok) c.put(req, r.clone());
+    return r;
+  }))));
 });
