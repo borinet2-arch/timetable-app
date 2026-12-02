@@ -642,6 +642,13 @@ table.wt.wrk2 td.wrc span { color: var(--muted); }
 .wzview.midv button { width: 100%; }
 header.banner { position: relative; padding-top: 56px; }
 .verbadge { position: absolute; top: 10px; inset-inline-start: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 16px; border-radius: 999px; background: #f0e3bd; color: #12403c; border: 2px solid #c9a96a; font-size: 17px; font-weight: 800; } .verbadge small { font-size: 12px; font-weight: 700; }
+
+.wpcard { border-inline-start-color: var(--now) !important; } .wpcard p { margin: 0; font-size: 13px; }
+.btn.wpbtn { color: var(--now); border: 2px solid var(--now); font-weight: 800; }
+.wpok { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; } .wpok input { width: 22px; height: 22px; flex: none; accent-color: var(--now); }
+.btn.wpgo { background: var(--now); border-color: var(--now); color: #fff; } .btn.wpgo:disabled { opacity: .4; cursor: not-allowed; }
+.xlpaste { border: 1px dashed var(--gold); border-radius: 12px; padding: 8px 10px; } .xlpaste summary { cursor: pointer; font-size: 13px; font-weight: 700; min-height: 36px; display: flex; align-items: center; } .xlpaste textarea { width: 100%; box-sizing: border-box; margin: 8px 0; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--surface, #fff); color: inherit; }
+.xlbox.dragover { outline: 3px dashed var(--accent); }
 #teBox { display: contents; } .ucols { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); } .ucols .pchips, .teit .pchips { padding: 0; } .ucols .pch.sm, .teit .pch.sm { flex: 0 0 auto; } .ucols .pch.sm span, .teit .pch.sm span { padding: 8px 10px; min-height: 40px; } .teit .pch small { display: block; font-weight: 400; font-size: 11px; opacity: .85; } .ucols input:disabled + span { opacity: .65; cursor: default; }
 .uterm { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; } .uterm > span { font-size: 14px; font-weight: 700; }
 .uti { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; } .uth { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .uth > div { min-width: 0; overflow-wrap: anywhere; } .uth small { display: block; color: var(--muted); font-size: 12px; } .uth .btn { flex: none; font-size: 13px; }
@@ -659,7 +666,7 @@ header.banner { position: relative; padding-top: 56px; }
 <body>
 <div class="wrap">
   <header class="banner">
-    <span class="verbadge" id="verBadge">الإصدار 23 <small><bdi dir="ltr">30/11/2026</bdi></small></span>
+    <span class="verbadge" id="verBadge">الإصدار 25 <small><bdi dir="ltr">02/12/2026</bdi></small></span>
     <h1 id="schoolName">الجدول المدرسي</h1>
     <p id="pageTitle"></p>
   </header>
@@ -2913,11 +2920,13 @@ function genPlan(inp, ms) {
   function renderHomePane() {
     var PV = prefViolations(), pvk = Object.keys(PV), pvn = 0; pvk.forEach(function (n) { pvn += PV[n].length; });
     var h = "<div class='rmrule'><div class='rmrh'><b>الجدول</b></div><button type='button' class='btn' data-act='rclear'>🗑️ حذف الجدول فقط</button><button type='button' class='btn primary' data-act='rbuild'>إنشاء جدول جديد</button></div>";
+    h += "<div class='rmrule wpcard'><div class='rmrh'><b>البيانات</b></div><button type='button' class='btn wpbtn' data-act='wipe'>🧹 مسح جميع البيانات</button><p>للبدء من جديد، مثلًا مع عام دراسي جديد.</p></div>";
     h += "<div class='rmrule pvc'><div class='rmrh'><b>مطابقة التفضيلات</b></div>" + (pvn ? "<details class='rmcl' open><summary>حصص خارج تفضيلات المعلمين: <b>" + pvn + "</b> عند " + pvk.length + " معلم</summary><div>" + pvk.map(function (n) { return "<div><b>" + esc(n) + "</b>: " + PV[n].slice(0, 6).map(esc).join(" · ") + (PV[n].length > 6 ? " …" : "") + "</div>"; }).join("") + "</div></details><p>اضغط «إنشاء جدول جديد» أعلاه لإعادة البناء من الصفر وفق كل التفضيلات.</p>" : "<div class='rmok'>كل حصص المعلمين داخل تفضيلاتهم ✓</div>") + "</div>";
     $("homePane").innerHTML = h + homeHtml();
   }
   function homeClick(e) {
     var b = e.target.closest("[data-act]"); if (!b) return; var a = b.dataset.act;
+    if (a === "wipe") { wipeDialog(); return; }
     if (a === "rclear") {
       if (isLocked()) { openModal("<h2 id='mTitle'>الجدول مقفل 🔒</h2><div class='sub'>لا يمكن حذف الجدول والقفل مفعّل. اضغط «🔒 فتح القفل» أعلى الصفحة وأدخل الرقم السري، ثم أعد المحاولة.</div><div class='actions'><button type='button' class='btn' id='lkOk'>حسنًا</button></div>", false); $("lkOk").onclick = closeModal; return; }
       var lk = Object.keys(state.prefs || {}).filter(function (t) { return state.prefs[t] && state.prefs[t].lock; });
@@ -3823,7 +3832,7 @@ function genPlan(inp, ms) {
     return head + (only ? rest.map(o).join("") : group("باقي المعلمين", rest));
   }
   /* ---------- معالج إعداد المدرسة ---------- */
-  var WZ = { on: false, step: 1, g: 0 }, VER = "23";
+  var WZ = { on: false, step: 1, g: 0 }, VER = "25";
   var WZT = ["", "بيانات المدرسة", "الصفوف والفصول", "أوقات الدوام", "المعلمون والمواد والإسناد", "المراجعة وإنشاء الجدول"];
   function rosterAll() {
     var seen = {}, out = [];
@@ -3905,15 +3914,24 @@ function genPlan(inp, ms) {
     if (!state.term) state.term = TERMS[t]; else if (re.test(state.term)) state.term = state.term.replace(re, TERMS[t]);
     setTitle();
   }
-  /* مسح كل البيانات (داخل نافذة النسخة الاحتياطية) */
+  /* مسح جميع البيانات: من الصفحة الرئيسية ومن نافذة النسخة الاحتياطية. يبقى رمز التفعيل */
+  function wipeDialog(back) {
+    if (isLocked()) { openModal("<h2 id='mTitle'>الجدول مقفل 🔒</h2><div class='sub'>لا يمكن مسح البيانات والقفل مفعّل. اضغط «🔒 فتح القفل» أعلى الصفحة وأدخل الرقم السري، ثم أعد المحاولة.</div><div class='actions'><button type='button' class='btn' id='lkOk'>حسنًا</button></div>", false); $("lkOk").onclick = closeModal; return; }
+    openModal("<h2 id='mTitle'>مسح جميع البيانات</h2><div class='sub'>سيُحذف من هذا الجهاز <b>كل ما أدخلته</b>: بيانات المدرسة والصفوف والمعلمين وأرقام الجوال والمواد والإسنادات والتفضيلات والجداول والانتظار والمناوبة والغياب والاختبارات وإعدادات الطباعة.</div><div class='sub'><b>المسح نهائي ولا يمكن التراجع عنه.</b>" + (LIC ? " ويبقى رمز التفعيل واسم المدرسة المرتبط به." : "") + "</div><button type='button' class='btn' id='wpBk'>⬇️ حفظ نسخة احتياطية أولًا</button><label class='wpok'><input type='checkbox' id='wpOk'><span>نعم، أريد مسح جميع البيانات</span></label><div class='actions'><div class='grp'><button type='button' class='btn wpgo' id='wpYes' disabled>امسح كل شيء</button></div><button type='button' class='btn' id='wpNo'>إلغاء</button></div>", false);
+    $("wpBk").onclick = saveBackup;
+    $("wpNo").onclick = back || closeModal;
+    $("wpOk").onchange = function () { $("wpYes").disabled = !this.checked; };
+    $("wpYes").onclick = function () { if ($("wpOk").checked) wipeAll(); };
+  }
+  /* إعادة تحميل الصفحة بعد الحذف حتى لا يبقى شيء في الذاكرة (مثل «تراجع عن الرفع») */
+  function wipeAll() {
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + "-sync"); sessionStorage.setItem(STORE + "-wiped", "1"); } catch (e) {}
+    location.reload();
+  }
   function wipeButton() {
     if (isLocked()) return;
-    $("bkClose").insertAdjacentHTML("beforebegin", "<button type='button' class='btn danger' id='wzWipe'>🗑️ مسح كل البيانات</button>");
-    $("wzWipe").onclick = function () {
-      openModal("<h2 id='mTitle'>مسح كل البيانات</h2><div class='sub'>ستُحذف كل بيانات المدرسة من هذا الجهاز: الصفوف والمعلمين والمواد والجداول. لا يمكن التراجع، فاحفظ نسخة احتياطية أولًا إن احتجتها.</div><div class='actions'><div class='grp'><button type='button' class='btn primary' id='wpYes'>امسح كل شيء</button></div><button type='button' class='btn' id='wpNo'>إلغاء</button></div>", false);
-      $("wpNo").onclick = backupDialog;
-      $("wpYes").onclick = function () { state = defaults(); save(); WZ.on = false; closeModal(); render(); welcome(); };
-    };
+    $("bkClose").insertAdjacentHTML("beforebegin", "<button type='button' class='btn danger' id='wzWipe'>🧹 مسح جميع البيانات</button>");
+    $("wzWipe").onclick = function () { wipeDialog(backupDialog); };
   }
   /* ١: بيانات المدرسة */
   function wz1() {
@@ -5111,30 +5129,50 @@ function genPlan(inp, ms) {
   function xlBox(id) {
     var D = XDEF[id], L = XL.last && XL.last.id === id && (!XL.last.after || XL.last.after === JSON.stringify(state)) ? XL.last : null;
     return "<div class='wzsub xlbox'><b>" + D.title + "</b>" + (D.extra ? D.extra() : "") + "<div class='xlbtns'><label class='btn primary imPick'>📂 رفع الملف<input type='file' data-xl='" + id + "'></label><button type='button' class='btn' data-xlt='" + id + "'>📄 تنزيل القالب</button></div>" +
+      "<details class='xlpaste'><summary>لا يفتح الجهاز نافذة اختيار الملف؟ الصق الجدول من Excel</summary><textarea data-xlp='" + id + "' rows='4' dir='rtl' placeholder='في Excel: حدّد الجدول مع صف العناوين، انسخه، ثم الصقه هنا'></textarea><button type='button' class='btn' data-xlpg='" + id + "'>✅ اعتماد المُلصق</button></details>" +
       "<div class='wzsum " + (L ? L.cls : "") + "' role='status' data-xlm='" + id + "'>" + (L ? esc(L.msg) : "") + "</div>" + (L && L.snap && L.after === JSON.stringify(state) ? "<button type='button' class='btn' data-xlu='" + id + "'>↩️ تراجع عن هذا الرفع</button>" : "") + "<div class='hint'>" + D.hint + "</div></div>";
   }
   function xlSay(id, msg, cls) { var e = document.querySelector("[data-xlm='" + id + "']"); if (e) { e.textContent = msg; e.className = "wzsum " + (cls || ""); } }
-  async function xlTake(input) {
-    var id = input.dataset.xl, D = XDEF[id], f = input.files[0]; if (!f) return;
-    if (D.lock && lockedMsg()) { input.value = ""; return; }
+  function xlTimeout(p, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("استغرقت القراءة وقتًا طويلًا. جرّب ملف Excel (xlsx) أو الصق الجدول في المربع أدناه")); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
+  async function xlRun(id, getTables, fname) {
+    var D = XDEF[id];
+    if (D.lock && lockedMsg()) return;
     xlSay(id, "جارٍ قراءة الملف…"); WZ.busy = true;
     var snap = null;
     try {
-      var tables = await readFileTables(f); WZ.busy = false; if (!document.querySelector("[data-xl='" + id + "']")) return;
+      var tables = await xlTimeout(Promise.resolve().then(getTables), 40000); WZ.busy = false; if (!document.querySelector("[data-xl='" + id + "']")) return;
+      if (!tables.length || !tables.some(function (t) { return t.length; })) throw new Error("لم أجد أي بيانات في الملف");
       snap = JSON.stringify(state);
       var msg = D.apply(tables); save();
-      XL.last = { id: id, msg: msg + (/\.pdf$/i.test(f.name) ? "\nالملف PDF: دقّق الأسماء والأرقام" : ""), cls: "ok", snap: snap };
+      XL.last = { id: id, msg: msg + (/\.pdf$/i.test(fname || "") ? "\nالملف PDF: دقّق الأسماء والأرقام" : ""), cls: "ok", snap: snap };
       render(); D.show(); XL.last.after = JSON.stringify(state); D.show();
     } catch (e) {
       WZ.busy = false; var why = (e && e.name === "PasswordException") ? "الملف محمي بكلمة مرور" : (e && e.message) || "تعذّرت قراءة الملف";
       if (snap && JSON.stringify(state) !== snap) { state = JSON.parse(snap); save(); XL.last = { id: id, msg: why, cls: "bad" }; render(); D.show(); } else { XL.last = null; xlSay(id, why, "bad"); }
     }
+  }
+  async function xlTake(input) {
+    var f = input.files[0]; if (!f) return;
+    await xlRun(input.dataset.xl, function () { return readFileTables(f); }, f.name);
     input.value = "";
   }
+  /* بديلان إذا منع الجهاز نافذة اختيار الملف: اللصق من Excel، والسحب والإفلات */
+  function xlPaste(id) {
+    var ta = document.querySelector("[data-xlp='" + id + "']"); if (!ta) return;
+    var txt = ta.value; if (!txt.trim()) { xlSay(id, "الصق الجدول في المربع أولًا", "bad"); return; }
+    xlRun(id, function () { return pasteTables(txt); }, "");
+  }
+  ["dragover", "drop"].forEach(function (ev) { document.addEventListener(ev, function (e) {
+    var box = e.target.closest && e.target.closest(".xlbox"); if (!box) return;
+    e.preventDefault(); if (ev === "dragover") return;
+    var inp = box.querySelector("input[data-xl]"), f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (inp && f) xlRun(inp.dataset.xl, function () { return readFileTables(f); }, f.name);
+  }); });
   /* يُلتقط قبل معالجات الشاشة حتى لا تعيد رسمها أثناء القراءة */
   document.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.xl) { e.stopPropagation(); xlTake(e.target); } }, true);
   document.addEventListener("click", async function (e) {
     var t = e.target.closest && e.target.closest("[data-xlt]"), u = e.target.closest && e.target.closest("[data-xlu]");
+    var pg = e.target.closest && e.target.closest("[data-xlpg]"); if (pg) { xlPaste(pg.dataset.xlpg); return; }
     if (t) { var D = XDEF[t.dataset.xlt], id = t.dataset.xlt; var dl = await window.claude.use("downloads"); await dl.save({ filename: D.file, data: D.make() }); xlSay(id, "نُزّل القالب «" + D.file + "». املأه ثم ارفعه هنا."); return; }
     if (u && XL.last && XL.last.snap) { var k = u.dataset.xlu; if (XDEF[k].lock && lockedMsg()) return; state = JSON.parse(XL.last.snap); wzDirty(); save(); XL.last = { id: k, msg: "تم التراجع عن الرفع", cls: "" }; render(); XDEF[k].show(); }
   });
@@ -5450,7 +5488,7 @@ function genPlan(inp, ms) {
   g.addEventListener("dragend", function () { dragKey = null; render(); });
 
   render();
-  licReady = licLoad(); licReady.then(function () { render(); if (!WZ.on && !state.setupDone && !cellCount()) welcome(); });
+  licReady = licLoad(); licReady.then(function () { render(); if (!WZ.on && !state.setupDone && !cellCount()) welcome(); try { if (sessionStorage.getItem(STORE + "-wiped")) { sessionStorage.removeItem(STORE + "-wiped"); toast("تم مسح جميع البيانات"); } } catch (e) {} });
   setInterval(render, 60000); // تحديث إبراز الحصة الحالية
 })();
 </script>

@@ -1,5 +1,5 @@
 /* يعمل التطبيق بدون إنترنت: يحفظ كل ملفاته عند أول فتح */
-const CACHE = "timetable-v3";
+const CACHE = "timetable-v4";
 const FILES = [
   "./", "index.html", "app-shim.js", "manifest.webmanifest",
   "vendor/html2canvas.min.js", "vendor/jspdf.umd.min.js",
