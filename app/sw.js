@@ -1,6 +1,6 @@
 /* يعمل البرنامج بدون إنترنت، ويُنزّل كل إصدار جديد في الخلفية.
    الإصدار الجديد لا يعمل حتى يضغط المستخدم «حدّث الآن» داخل البرنامج. */
-const VERSION = "25.1";
+const VERSION = "25.2";
 const CACHE = "timetable-v" + VERSION;
 const FILES = [
   "./", "index.html", "app.js", "manifest.webmanifest",
@@ -25,8 +25,8 @@ self.addEventListener("message", e => { if (e.data === "SKIP_WAITING") self.skip
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
-  // ملف الإصدارات يُقرأ من الشبكة دائمًا
-  if (url.pathname.endsWith("/version.json")) return;
+  // ملف الإصدارات وقائمة الرموز الملغاة يُقرآن من الشبكة دائمًا
+  if (/\/(version|revoked)\.json$/.test(url.pathname)) return;
   if (req.mode === "navigate") {
     e.respondWith(caches.open(CACHE).then(c => c.match("./").then(h => h || fetch(req))));
     return;

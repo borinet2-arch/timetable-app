@@ -23,6 +23,81 @@
     use: async function (name) { return name === "downloads" ? { save: save } : null; }
   };
 
+  /* ---------- الرموز الملغاة: يرجع البرنامج تجريبيًا إذا ألغى البائع رمز التفعيل ----------
+     القائمة في revoked.json: بصمة SHA-256 لكل رمز ملغى (لا الرمز نفسه).
+     تُحفظ آخر قائمة في الجهاز حتى يعمل الإلغاء بدون إنترنت بعد أول قراءة. */
+  var LIC_KEY = "school-timetable-product-lic", RV_KEY = "rafeeq-revoked", RV_MSG = "rafeeq-revoked-msg";
+  function sha256(str) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var b = unescape(encodeURIComponent(str)), n = b.length, words = [], i;
+    for (i = 0; i < n; i++) words[i >> 2] |= (b.charCodeAt(i) & 255) << (24 - (i % 4) * 8);
+    words[n >> 2] |= 0x80 << (24 - (n % 4) * 8);
+    var len = (((n + 8) >> 6) + 1) * 16; while (words.length < len) words.push(0);
+    words[len - 1] = n * 8;
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], W = new Array(64);
+    function r(x, c) { return (x >>> c) | (x << (32 - c)); }
+    for (var j = 0; j < len; j += 16) {
+      var a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        if (i < 16) W[i] = words[j + i] | 0;
+        else W[i] = (r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ (W[i - 2] >>> 10)) + W[i - 7] + (r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ (W[i - 15] >>> 3)) + W[i - 16] | 0;
+        var t1 = h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i] | 0;
+        var t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c)) | 0;
+        h = g; g = f; f = e; e = d + t1 | 0; d = c; c = bb; bb = a; a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0; H[1] = H[1] + bb | 0; H[2] = H[2] + c | 0; H[3] = H[3] + d | 0; H[4] = H[4] + e | 0; H[5] = H[5] + f | 0; H[6] = H[6] + g | 0; H[7] = H[7] + h | 0;
+    }
+    return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+  }
+  function codeOf(v) { var m = /SCH1\.[A-Za-z0-9+\/]+\.[A-Za-z0-9+\/]+/.exec(String(v || "").replace(/[^A-Za-z0-9+\/.]/g, "")); return m ? m[0] : ""; }
+  function rvList() { try { return JSON.parse(localStorage.getItem(RV_KEY)) || []; } catch (e) { return []; } }
+  function isRevoked(v, list) { var c = codeOf(v); return !!c && (list || rvList()).indexOf(sha256(c)) !== -1; }
+  var lsGet = Storage.prototype.getItem, lsSet = Storage.prototype.setItem, lsDel = Storage.prototype.removeItem;
+  function curCode() { try { return lsGet.call(localStorage, LIC_KEY) || ""; } catch (e) { return ""; } }
+  function dropLicense() {
+    try { lsDel.call(localStorage, LIC_KEY); sessionStorage.setItem(RV_MSG, "1"); } catch (e) {}
+  }
+  // 1) قبل أن يقرأ البرنامج الرمز: إن كان ملغى في آخر قائمة محفوظة، يُحذف فيفتح البرنامج تجريبيًا
+  if (isRevoked(curCode())) dropLicense();
+  // 2) منع لصق رمز ملغى من جديد
+  Storage.prototype.setItem = function (k, v) {
+    if (this === window.localStorage && k === LIC_KEY && isRevoked(v)) {
+      try { sessionStorage.setItem(RV_MSG, "1"); } catch (e) {}
+      setTimeout(function () { location.reload(); }, 50);
+      return;
+    }
+    return lsSet.apply(this, arguments);
+  };
+  // 3) قراءة أحدث قائمة من الإنترنت
+  function rvFetch() {
+    if (navigator.onLine === false || location.protocol === "file:") return;
+    fetch("revoked.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !Array.isArray(j.revoked)) return;
+      var list = j.revoked.filter(function (h) { return /^[0-9a-f]{64}$/.test(h); });
+      try { lsSet.call(localStorage, RV_KEY, JSON.stringify(list)); } catch (e) {}
+      if (isRevoked(curCode(), list)) { dropLicense(); location.reload(); }
+    }).catch(function () {});
+  }
+  // 4) رسالة للمستخدم بعد الإلغاء
+  function rvNotice() {
+    var flag = ""; try { flag = sessionStorage.getItem(RV_MSG); sessionStorage.removeItem(RV_MSG); } catch (e) {}
+    if (!flag) return;
+    var d = document.createElement("div");
+    d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:9003;margin:auto;max-width:520px;background:#fbe9e4;color:#7a2a17;" +
+      "border:1px solid #d99c8c;border-radius:16px;padding:14px 16px;font:700 15px/1.7 Tajawal,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.2);text-align:center";
+    d.innerHTML = "🔒 رمز التفعيل في هذا الجهاز أُلغي، والبرنامج رجع نسخة تجريبية.<br><span style='font-weight:500'>بياناتك محفوظة كما هي. للتفعيل من جديد تواصل مع البائع.</span>" +
+      "<br><button type='button' style='margin-top:8px;border:0;border-radius:999px;background:#7a2a17;color:#fff;padding:7px 22px;font:700 14px Tajawal,system-ui,sans-serif;cursor:pointer'>حسنًا</button>";
+    d.querySelector("button").onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+  window.addEventListener("load", function () { rvNotice(); rvFetch(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) rvFetch(); });
+  setInterval(rvFetch, 30 * 60 * 1000);
+
   /* ---------- الاقتراحات: نموذج يفتح الواتساب برسالة مرتّبة ---------- */
   var WA = "966538847359";
   var SG_CSS = "" +
