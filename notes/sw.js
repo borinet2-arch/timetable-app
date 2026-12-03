@@ -1,6 +1,6 @@
 /* سجل الملاحظات: يعمل بدون إنترنت. الصفحة تُقرأ من الشبكة أولًا (لتصل التحديثات)، ومن الذاكرة عند انقطاع الإنترنت. */
-const CACHE = "notes-v2";
-const FILES = ["./", "index.html", "manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/apple-180.png"];
+const CACHE = "notes-v3";
+const FILES = ["./", "index.html", "manifest.webmanifest", "names-template.xlsx", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/apple-180.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))) });
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith("notes-") && k !== CACHE).map(k => caches.delete(k))))
