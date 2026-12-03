@@ -235,7 +235,10 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="card sec">
       <h3>👥 الأسماء في قائمة: <span id="setListName"></span></h3>
-      <textarea id="bulkNames" placeholder="ألصق الأسماء هنا، كل اسم في سطر (تقدر تنسخها من Excel)"></textarea>
+      <button class="btn" id="impBtn" style="width:100%">📥 استيراد الأسماء من ملف Excel</button>
+      <input type="file" id="impFile" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="hide">
+      <p class="mini" style="text-align:center;margin:8px 0">أو ألصق الأسماء يدويًا، كل اسم في سطر:</p>
+      <textarea id="bulkNames" placeholder="ألصق الأسماء هنا، كل اسم في سطر"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="btn sm" id="addNames">➕ إضافة الأسماء</button>
         <span class="mini" id="namesCount"></span>
@@ -362,7 +365,8 @@ function renderPeople(){
   const L = curList(), q = norm($("#q").value);
   const ul = $("#people");
   if (!L.people.length){
-    ul.innerHTML = `<li class="empty"><div class="ico">👥</div><p>القائمة «${esc(L.name)}» فاضية.<br>أضف الأسماء مرة وحدة، وبعدها سجّل ملاحظاتك يوميًا بضغطة.</p><button class="btn" id="goAdd">➕ أضف الأسماء</button></li>`;
+    ul.innerHTML = `<li class="empty"><div class="ico">👥</div><p>القائمة «${esc(L.name)}» فاضية.<br>أضف الأسماء مرة وحدة، وبعدها سجّل ملاحظاتك يوميًا بضغطة.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="goImp">📥 من ملف Excel</button><button class="btn sec" id="goAdd">✍️ كتابة أو لصق</button></div></li>`;
     return;
   }
   const dayE = D.entries.filter(e => e.listId===L.id && e.date===date);
@@ -388,6 +392,7 @@ function renderStats(){
 $("#q").oninput = renderPeople;
 $("#people").onclick = e => {
   if (e.target.id==="goAdd"){ show("set"); setTimeout(()=>$("#bulkNames").focus(), 50); return }
+  if (e.target.id==="goImp"){ $("#impFile").click(); return }
   const li = e.target.closest(".person"); if (!li) return;
   const pid = li.dataset.id;
   if (quickType){
@@ -585,6 +590,139 @@ $("#addNames").onclick = () => {
   save(); $("#bulkNames").value = ""; renderAll();
   toast(`✔ أُضيف ${added} اسم` + (dup ? ` (تجاهلت ${dup} مكرر)` : ""));
 };
+/* ================= الاستيراد من Excel ================= */
+const utf8 = a => new TextDecoder("utf-8").decode(a);
+async function unzip(buf){
+  const v = new DataView(buf), a = new Uint8Array(buf); let e = -1;
+  for (let i = a.length-22; i >= 0 && i > a.length-66000; i--) if (v.getUint32(i,true)===0x06054b50){ e = i; break }
+  if (e < 0) return null;
+  const n = v.getUint16(e+10,true), files = {}; let p = v.getUint32(e+16,true);
+  for (let i = 0; i < n; i++){
+    const m = v.getUint16(p+10,true), cs = v.getUint32(p+20,true), nl = v.getUint16(p+28,true), xl = v.getUint16(p+30,true), cl = v.getUint16(p+32,true), lo = v.getUint32(p+42,true);
+    const name = utf8(a.subarray(p+46, p+46+nl)), st = lo + 30 + v.getUint16(lo+26,true) + v.getUint16(lo+28,true);
+    files[name] = {m, d:a.subarray(st, st+cs)}; p += 46+nl+xl+cl;
+  }
+  return { has: k => !!files[k], text: async k => {
+    const f = files[k]; if (!f) return ""; if (f.m===0) return utf8(f.d);
+    if (typeof DecompressionStream==="undefined") throw new Error("حدّث المتصفح لقراءة ملفات Excel");
+    return utf8(new Uint8Array(await new Response(new Blob([f.d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()));
+  }};
+}
+const xmlDoc = t => new DOMParser().parseFromString(t, "application/xml");
+const tagsNS = (el,n) => Array.from(el.getElementsByTagNameNS("*", n));
+const kids = (el,n) => Array.from(el.children).filter(c => c.localName===n);
+function colNo(ref){ const m = /^([A-Z]+)(\d+)$/.exec(ref||""); if (!m) return null; let c = 0; for (const ch of m[1]) c = c*26 + ch.charCodeAt(0)-64; return {c:c-1, r:+m[2]-1} }
+async function readXlsx(z){
+  const ss = [];
+  if (z.has("xl/sharedStrings.xml")) tagsNS(xmlDoc(await z.text("xl/sharedStrings.xml")),"si").forEach(si =>
+    ss.push(tagsNS(si,"t").filter(t => t.parentNode.localName!=="rPh").map(t => t.textContent).join("")));
+  const rel = {}; tagsNS(xmlDoc(await z.text("xl/_rels/workbook.xml.rels")),"Relationship").forEach(r => rel[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const out = [];
+  for (const sh of tagsNS(xmlDoc(await z.text("xl/workbook.xml")),"sheet")){
+    const id = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    if (sh.getAttribute("state")==="hidden" || !rel[id]) continue;
+    const path = rel[id].charAt(0)==="/" ? rel[id].slice(1) : "xl/"+rel[id], rows = [];
+    tagsNS(xmlDoc(await z.text(path)),"row").forEach((row,ri) => {
+      const y = row.getAttribute("r") ? +row.getAttribute("r")-1 : ri; if (y > 10000) return;
+      kids(row,"c").forEach((c,ci) => {
+        const at = colNo(c.getAttribute("r")), x = at ? at.c : ci; if (x > 60) return;
+        const t = c.getAttribute("t"), vEl = kids(c,"v")[0]; let val = vEl ? vEl.textContent : "";
+        if (t==="s") val = ss[+val] || ""; else if (t==="inlineStr") val = tagsNS(c,"t").map(q=>q.textContent).join("");
+        (rows[y] = rows[y] || [])[x] = val;
+      });
+    });
+    out.push({name: sh.getAttribute("name") || "ورقة", rows});
+  }
+  return out;
+}
+function readTextTable(txt){
+  // ملفات .xls من بعض الأنظمة تكون صفحة HTML فيها جدول
+  if (/<table/i.test(txt)){
+    const d = new DOMParser().parseFromString(txt, "text/html");
+    return Array.from(d.querySelectorAll("table")).map((tb,i) => ({name:"جدول "+(i+1), rows:Array.from(tb.rows).map(r => Array.from(r.cells).map(c => c.textContent.replace(/\s+/g," ").trim()))}));
+  }
+  const lines = txt.replace(/^﻿/,"").split(/\r?\n/), sep = [/\t/,/;/,/,/].find(s => lines.slice(0,20).some(l => s.test(l)));
+  return [{name:"الملف", rows: lines.map(l => sep ? l.split(sep).map(s => s.replace(/^"|"$/g,"").replace(/""/g,'"').trim()) : [l.trim()])}];
+}
+async function readTable(file){
+  const buf = await file.arrayBuffer(), a = new Uint8Array(buf);
+  if (a[0]===0x50 && a[1]===0x4b){ const z = await unzip(buf); if (z && z.has("xl/workbook.xml")) return readXlsx(z); throw new Error("الملف ليس ملف Excel") }
+  if (a[0]===0xD0 && a[1]===0xCF) throw new Error("هذا ملف Excel بالصيغة القديمة (.xls).\nافتحه في Excel واحفظه بصيغة «.xlsx» (حفظ باسم ← مصنف Excel)، ثم استورده.");
+  let txt = utf8(a); if (txt.includes("�")) { try { txt = new TextDecoder("windows-1256").decode(a) } catch(_){} }
+  return readTextTable(txt);
+}
+const HEAD_RE = /اسم|الاسم|المعلم|الطالب|الموظف|name/i;
+const cellStr = v => v==null ? "" : String(v).replace(/\s+/g," ").trim();
+const looksName = s => s.length >= 3 && s.length <= 70 && /[؀-ۿa-zA-Z]/.test(s) && !/^[\d\s\-\/.:]+$/.test(s);
+function guessColumn(rows){
+  const nc = Math.max(0, ...rows.map(r => r ? r.length : 0)); let best = {col:0, head:-1, score:-1};
+  for (let c = 0; c < nc; c++){
+    let head = -1;
+    for (let r = 0; r < Math.min(rows.length,15); r++){ const s = cellStr(rows[r] && rows[r][c]); if (s && s.length < 30 && HEAD_RE.test(s)) { head = r; break } }
+    let score = 0; rows.forEach((r,i) => { if (i<=head) return; const s = cellStr(r && r[c]); if (looksName(s)) score += s.includes(" ") ? 2 : 1 });
+    if (head >= 0) score += 1000 - (/رقم|هوية|سجل|جوال|مادة|تخصص/.test(cellStr(rows[head][c])) ? 2000 : 0);
+    if (score > best.score) best = {col:c, head, score};
+  }
+  return best;
+}
+const colLetter = c => { let s = ""; c++; while (c){ const m = (c-1)%26; s = String.fromCharCode(65+m)+s; c = Math.floor((c-1)/26) } return s };
+let IMP = null;
+$("#impBtn").onclick = () => $("#impFile").click();
+$("#impFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const sheets = (await readTable(f)).map(s => ({...s, rows: s.rows.filter(r => r && r.some(v => cellStr(v)))})).filter(s => s.rows.length);
+    if (!sheets.length) return alert("ما لقيت بيانات في الملف");
+    const si = sheets.reduce((b,s,i) => guessColumn(s.rows).score > guessColumn(sheets[b].rows).score ? i : b, 0);
+    IMP = {file:f.name.replace(/\.[^.]+$/,""), sheets, si, target: curList().people.length ? "cur" : "cur"};
+    pickSheet(si);
+  } catch(err){ alert(err.message || "تعذّرت قراءة الملف") }
+};
+function pickSheet(i){ IMP.si = i; const g = guessColumn(IMP.sheets[i].rows); IMP.col = g.col; IMP.skip = g.head + 1; drawImport() }
+function importNames(){
+  const rows = IMP.sheets[IMP.si].rows, seen = new Set(), out = [];
+  rows.slice(IMP.skip).forEach(r => { const s = cellStr(r && r[IMP.col]).replace(/^\d+[\s.\-)]+/,""); if (!looksName(s) || HEAD_RE.test(s) && s.length < 12) return;
+    const k = norm(s); if (seen.has(k)) return; seen.add(k); out.push(s) });
+  return out;
+}
+function drawImport(){
+  const sh = IMP.sheets[IMP.si], rows = sh.rows, nc = Math.max(...rows.map(r => r.length));
+  const names = importNames(), L = curList(), have = new Set(L.people.map(p => norm(p.name)));
+  const fresh = IMP.target==="cur" ? names.filter(n => !have.has(norm(n))) : names;
+  const sample = c => rows.slice(IMP.skip, IMP.skip+40).map(r => cellStr(r[c])).find(looksName) || cellStr((rows[IMP.skip]||[])[c]) || "";
+  const headOf = c => IMP.skip > 0 ? cellStr((rows[IMP.skip-1]||[])[c]) : "";
+  openSheet(`
+    <h2>📥 استيراد الأسماء</h2>
+    <div class="sub">من الملف «${esc(IMP.file)}»</div>
+    ${IMP.sheets.length>1 ? `<h3>الورقة</h3><select id="iSheet">${IMP.sheets.map((s,i)=>`<option value="${i}" ${i===IMP.si?"selected":""}>${esc(s.name)}</option>`).join("")}</select>` : ""}
+    <h3>العمود اللي فيه الأسماء</h3>
+    <select id="iCol">${Array.from({length:nc},(_,c)=>`<option value="${c}" ${c===IMP.col?"selected":""}>العمود ${colLetter(c)}${headOf(c)?" — "+esc(headOf(c)):""}${sample(c)?" (مثل: "+esc(sample(c).slice(0,30))+")":""}</option>`).join("")}</select>
+    <label class="row mini" style="margin-top:8px"><input type="checkbox" id="iSkip" ${IMP.skip?"checked":""}> أول ${IMP.skip>1?IMP.skip+" صفوف":"صف"} عناوين وليست أسماء</label>
+    <h3>تُضاف إلى</h3>
+    <select id="iTarget">
+      <option value="cur" ${IMP.target==="cur"?"selected":""}>القائمة الحالية: ${esc(L.name)} (${L.people.length} اسم)</option>
+      <option value="new" ${IMP.target==="new"?"selected":""}>قائمة جديدة باسم: ${esc(IMP.file)}</option>
+    </select>
+    <h3>معاينة: ${names.length} اسم${IMP.target==="cur" && names.length!==fresh.length ? ` (${names.length-fresh.length} موجود من قبل وراح يتجاهله)` : ""}</h3>
+    ${names.length ? `<ul class="plist" style="max-height:230px">${names.slice(0,300).map((n,i)=>`<li><span>${i+1}. ${esc(n)}</span>${IMP.target==="cur"&&have.has(norm(n))?'<small class="mini">موجود</small>':""}</li>`).join("")}</ul>`
+      : `<p class="mini">ما فيه أسماء في هذا العمود. اختر عمودًا ثانيًا.</p>`}
+    <div class="row" style="margin-top:14px">
+      <button class="btn grow" id="iGo" ${fresh.length?"":"disabled style='opacity:.5'"}>استيراد ${fresh.length} اسم</button>
+      <button class="btn sec" id="iCancel">إلغاء</button>
+    </div>`);
+  if ($("#iSheet")) $("#iSheet").onchange = e => pickSheet(+e.target.value);
+  $("#iCol").onchange = e => { IMP.col = +e.target.value; drawImport() };
+  $("#iSkip").onchange = e => { IMP.skip = e.target.checked ? Math.max(1, guessColumn(rows).head+1) : 0; drawImport() };
+  $("#iTarget").onchange = e => { IMP.target = e.target.value; drawImport() };
+  $("#iCancel").onclick = () => { IMP = null; closeSheet() };
+  $("#iGo").onclick = () => {
+    let T = L;
+    if (IMP.target==="new"){ T = {id:uid(), name:IMP.file || "قائمة جديدة", people:[]}; D.lists.push(T); D.cur = T.id }
+    fresh.forEach(n => T.people.push({id:uid(), name:n}));
+    save(); IMP = null; closeSheet(); renderAll(); toast(`✔ استوردت ${fresh.length} اسم إلى «${T.name}»`);
+  };
+}
+
 $("#setPeople").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const L = curList();
   if (b.dataset.pren){ const p = L.people.find(x=>x.id===b.dataset.pren), v = prompt("تعديل الاسم", p.name); if (v && v.trim()){ p.name = v.trim(); save(); renderAll() } }
