@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الملاحظات اليومية">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<title>سجل الملاحظات اليومية</title>
+<style>
+:root{
+  --bg:#f4eedd; --card:#fffdf7; --ink:#1d2a24; --muted:#6b7369; --line:#e2d6b8;
+  --brand:#1f5f47; --brand-ink:#fff; --brand-soft:#e3efe8;
+  --pos:#1f7a4d; --pos-soft:#ddf2e5; --neg:#b3412e; --neg-soft:#fbe3dd; --neu:#8a6a1c; --neu-soft:#f6ecd0;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121815; --card:#1b2420; --ink:#e9efe9; --muted:#9aa79f; --line:#2e3a34;
+    --brand:#3f9a75; --brand-ink:#fff; --brand-soft:#21352c;
+    --pos:#5fcf95; --pos-soft:#1d3a2b; --neg:#ff8a73; --neg-soft:#40231d; --neu:#e2c06a; --neu-soft:#3a321c;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Tajawal","Cairo","Segoe UI",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* الرأس */
+header{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--brand-ink);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+header .wrap{display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:800}
+header small{opacity:.8;font-weight:400}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
+
+/* الشرائح */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:15px}
+.tab.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.datebar{display:flex;align-items:center;gap:6px;padding:8px;margin-top:8px}
+.datebar .d{flex:1;text-align:center;line-height:1.3}
+.datebar .d b{display:block;font-size:16px}
+.datebar .d span{font-size:12px;color:var(--muted)}
+.ibtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:40px;height:40px;font-size:18px}
+.today-btn{font-size:13px;padding:0 10px}
+.datebar input[type=date]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+.search{position:relative;margin-top:10px}
+.search input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 40px 12px 12px;font-size:16px}
+.search::before{content:"🔍";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6}
+
+.quick{margin-top:10px;padding:8px 10px}
+.quick .lbl{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.quick .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.quick .chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:15px;white-space:nowrap}
+.chip.pos{border-color:color-mix(in srgb,var(--pos) 35%,transparent)}
+.chip.neg{border-color:color-mix(in srgb,var(--neg) 35%,transparent)}
+.chip.neu{border-color:color-mix(in srgb,var(--neu) 35%,transparent)}
+.chip.on.pos{background:var(--pos);border-color:var(--pos);color:#fff}
+.chip.on.neg{background:var(--neg);border-color:var(--neg);color:#fff}
+.chip.on.neu{background:var(--neu);border-color:var(--neu);color:#fff}
+.quickhint{background:var(--brand-soft);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px;font-size:13px;color:var(--muted)}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+
+/* قائمة الأسماء */
+.people{list-style:none;margin:0;padding:0}
+.person{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.person:last-child{border-bottom:0}
+.person:active{background:var(--brand-soft)}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800}
+.person .nm{flex:1;min-width:0}
+.person .nm b{display:block;font-weight:700}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.bdg{font-size:12px;border-radius:6px;padding:1px 7px}
+.bdg.pos{background:var(--pos-soft);color:var(--pos)}
+.bdg.neg{background:var(--neg-soft);color:var(--neg)}
+.bdg.neu{background:var(--neu-soft);color:var(--neu)}
+.bdg.txt{background:var(--bg);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .go{color:var(--muted);font-size:20px}
+.person.flash{animation:flash .5s}
+@keyframes flash{from{background:var(--brand-soft)}to{background:transparent}}
+
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .ico{font-size:44px}
+
+/* الأزرار */
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--brand);color:var(--brand-ink);font-size:15px}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--neg-soft);color:var(--neg)}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+
+/* الشريط السفلي */
+nav.bottom{position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bottom button i{font-style:normal;font-size:21px;line-height:1}
+nav.bottom button.on{color:var(--brand);font-weight:800}
+
+/* النافذة السفلية */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:8px 16px calc(18px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sheet h2{margin:0 0 2px;font-size:20px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.sheet h3{font-size:14px;color:var(--muted);margin:16px 0 8px;font-weight:700}
+.sheet .chips .chip{font-size:15px;padding:9px 14px}
+textarea,.inp,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{resize:vertical;min-height:70px}
+.elist{list-style:none;margin:0;padding:0}
+.elist li{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.elist li:last-child{border-bottom:0}
+.elist .t{flex:1}
+.elist .when{font-size:12px;color:var(--muted)}
+.x{border:0;background:none;color:var(--muted);font-size:18px;padding:0 6px}
+
+/* التقارير */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.tbl th{font-size:12px;color:var(--muted);font-weight:700}
+.tbl td:first-child,.tbl th:first-child{text-align:right;white-space:normal}
+.tbl tr.clk{cursor:pointer}
+.tblwrap{overflow-x:auto}
+.num.pos{color:var(--pos);font-weight:800}.num.neg{color:var(--neg);font-weight:800}
+.dayh{font-weight:800;margin:14px 0 4px;font-size:14px;color:var(--brand)}
+
+.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;
+  background:#1d2a24;color:#fff;border-radius:12px;padding:9px 16px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.sec{padding:12px;margin-top:12px}
+.sec > h3{margin:0 0 10px;font-size:16px}
+.mini{font-size:13px;color:var(--muted)}
+.plist{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.plist li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.plist li span{flex:1}
+.hide{display:none!important}
+@media print{
+  header,nav.bottom,.noprint{display:none!important}
+  body{background:#fff;padding:0}
+  .card{border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>📝 سجل الملاحظات اليومية <small id="hdrList"></small></h1>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- التسجيل -->
+  <section id="v-rec">
+    <div class="tabs" id="listTabs"></div>
+
+    <div class="card datebar">
+      <button class="ibtn" id="dPrev" aria-label="اليوم السابق">→</button>
+      <label class="d" id="dLabel" for="dInput"><b id="dMain"></b><span id="dSub"></span></label>
+      <input type="date" id="dInput">
+      <button class="ibtn today-btn" id="dToday">اليوم</button>
+      <button class="ibtn" id="dNext" aria-label="اليوم التالي">←</button>
+    </div>
+
+    <div class="card quick">
+      <div class="lbl"><span>⚡ تسجيل سريع: اختر ملاحظة ثم اضغط الأسماء</span></div>
+      <div class="chips" id="quickChips"></div>
+      <div class="quickhint hide" id="quickHint"></div>
+    </div>
+
+    <div class="search"><input id="q" type="search" placeholder="ابحث عن اسم…" autocomplete="off"></div>
+    <div class="stats" id="dayStats"></div>
+
+    <div class="card"><ul class="people" id="people"></ul></div>
+  </section>
+
+  <!-- التقارير -->
+  <section id="v-rep" class="hide">
+    <div class="tabs" id="listTabs2"></div>
+    <div class="card sec noprint">
+      <div class="seg" id="rangeSeg"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="grow mini">من <input class="inp" type="date" id="rFrom"></label>
+        <label class="grow mini">إلى <input class="inp" type="date" id="rTo"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" id="rShare">📤 مشاركة (واتساب)</button>
+        <button class="btn sm sec" id="rCsv">📊 تصدير Excel</button>
+        <button class="btn sm sec" id="rPrint">🖨️ طباعة / PDF</button>
+      </div>
+    </div>
+    <div class="card sec">
+      <h3 id="rTitle">ملخص الفترة</h3>
+      <div class="tblwrap"><table class="tbl" id="rTable"></table></div>
+      <p class="mini">اضغط على أي اسم لعرض سجله كاملًا.</p>
+    </div>
+    <div class="card sec">
+      <h3>السجل حسب اليوم</h3>
+      <div id="rLog"></div>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="v-set" class="hide">
+    <div class="card sec">
+      <h3>📋 القوائم</h3>
+      <p class="mini" style="margin-top:-6px">مثل: المعلمون، طلاب ٣/أ، الإداريون…</p>
+      <ul class="plist" id="setLists"></ul>
+      <div class="row" style="margin-top:10px">
+        <input class="inp grow" id="newList" placeholder="اسم قائمة جديدة">
+        <button class="btn sm" id="addList">إضافة</button>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h3>👥 الأسماء في قائمة: <span id="setListName"></span></h3>
+      <textarea id="bulkNames" placeholder="ألصق الأسماء هنا، كل اسم في سطر (تقدر تنسخها من Excel)"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" id="addNames">➕ إضافة الأسماء</button>
+        <span class="mini" id="namesCount"></span>
+      </div>
+      <ul class="plist" id="setPeople" style="margin-top:10px"></ul>
+    </div>
+
+    <div class="card sec">
+      <h3>🏷️ أنواع الملاحظات السريعة</h3>
+      <ul class="plist" id="setTypes"></ul>
+      <div class="row" style="margin-top:10px">
+        <input class="inp" id="tEmoji" placeholder="رمز" style="width:64px;text-align:center" maxlength="4">
+        <input class="inp grow" id="tLabel" placeholder="مثال: لم يحضر الواجب">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="tKind" class="grow">
+          <option value="neg">سلبية</option>
+          <option value="pos">إيجابية</option>
+          <option value="neu">محايدة</option>
+        </select>
+        <button class="btn sm" id="addType">إضافة النوع</button>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h3>💾 النسخة الاحتياطية</h3>
+      <p class="mini" style="margin-top:-6px">البيانات محفوظة في هذا الجهاز فقط. احفظ نسخة احتياطية بين فترة وأخرى، وانقلها لجهاز آخر بالاستعادة.</p>
+      <div class="row">
+        <button class="btn sm" id="bkSave">حفظ نسخة</button>
+        <button class="btn sm sec" id="bkLoad">استعادة نسخة</button>
+        <input type="file" id="bkFile" accept=".json,application/json" class="hide">
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button data-v="rec" class="on"><i>✍️</i>التسجيل</button>
+  <button data-v="rep"><i>📊</i>التقارير</button>
+  <button data-v="set"><i>⚙️</i>الإعدادات</button>
+</nav>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= البيانات ================= */
+const KEY = "rafiq-notes-v1";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const DEFAULT_TYPES = [
+  ["🚫","غائب","neg"],["⏰","متأخر","neg"],["🚪","استئذان","neu"],["↩️","خروج مبكر","neg"],
+  ["⚠️","مخالفة","neg"],["📕","لم يحضر الواجب/التحضير","neg"],
+  ["⭐","متميز","pos"],["👏","شكر وتقدير","pos"],["💡","مبادرة","pos"],["🙋","مشاركة فعّالة","pos"]
+];
+function freshData(){
+  return {
+    lists:[{id:uid(),name:"المعلمون",people:[]}],
+    types:DEFAULT_TYPES.map(([emoji,label,kind])=>({id:uid(),emoji,label,kind})),
+    entries:[], cur:null
+  };
+}
+let D;
+try { D = JSON.parse(localStorage.getItem(KEY)) } catch(e) { D = null }
+if (!D || !Array.isArray(D.lists) || !D.lists.length) D = freshData();
+if (!D.cur || !D.lists.some(l=>l.id===D.cur)) D.cur = D.lists[0].id;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(D)) } catch(e) { toast("⚠️ تعذّر الحفظ في الجهاز") } }
+
+/* ================= أدوات ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes()-z.getTimezoneOffset()); return z.toISOString().slice(0,10) };
+const todayISO = () => iso(new Date());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d) };
+const addDays = (s,n) => { const d = parseISO(s); d.setDate(d.getDate()+n); return iso(d) };
+const fmtG = s => parseISO(s).toLocaleDateString("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtShort = s => parseISO(s).toLocaleDateString("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"numeric"});
+const fmtH = s => { try { return parseISO(s).toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}) } catch(e) { return "" } };
+const norm = s => String(s).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ْـ]/g,"").replace(/\s+/g," ").trim();
+const curList = () => D.lists.find(l => l.id === D.cur);
+const typeById = id => D.types.find(t => t.id === id);
+const personName = (list, pid) => (list.people.find(p => p.id === pid) || {}).name || "(محذوف)";
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1800) }
+function entriesFor(listId, pid, date){ return D.entries.filter(e => e.listId===listId && e.personId===pid && e.date===date) }
+function entryLabel(e){ if (e.typeId){ const t = typeById(e.typeId); return t ? t.emoji+" "+t.label : "(نوع محذوف)" } return "📝 " + e.text }
+function entryKind(e){ if (e.typeId){ const t = typeById(e.typeId); return t ? t.kind : "neu" } return "txt" }
+
+/* ================= الحالة ================= */
+let date = todayISO(), quickType = null, view = "rec";
+
+/* ================= الشرائح (القوائم) ================= */
+function renderTabs(){
+  const html = D.lists.map(l => `<button class="tab ${l.id===D.cur?"on":""}" data-id="${l.id}">${esc(l.name)} <small>(${l.people.length})</small></button>`).join("");
+  $("#listTabs").innerHTML = html; $("#listTabs2").innerHTML = html;
+  $("#hdrList").textContent = "";
+}
+function onTab(e){ const b = e.target.closest(".tab"); if (!b) return; D.cur = b.dataset.id; save(); renderAll() }
+$("#listTabs").onclick = onTab; $("#listTabs2").onclick = onTab;
+
+/* ================= التاريخ ================= */
+function renderDate(){
+  $("#dMain").textContent = fmtG(date) + (date===todayISO() ? " (اليوم)" : "");
+  $("#dSub").textContent = fmtH(date);
+  $("#dInput").value = date;
+}
+$("#dPrev").onclick = () => { date = addDays(date,-1); renderRec() };
+$("#dNext").onclick = () => { date = addDays(date, 1); renderRec() };
+$("#dToday").onclick = () => { date = todayISO(); renderRec() };
+$("#dLabel").onclick = e => { e.preventDefault(); const i = $("#dInput"); if (i.showPicker) { try { i.showPicker(); return } catch(_){} } i.click() };
+$("#dInput").onchange = e => { if (e.target.value) { date = e.target.value; renderRec() } };
+
+/* ================= شاشة التسجيل ================= */
+function renderQuick(){
+  $("#quickChips").innerHTML = D.types.map(t => `<button class="chip ${t.kind} ${quickType===t.id?"on":""}" data-id="${t.id}">${t.emoji} ${esc(t.label)}</button>`).join("");
+  const h = $("#quickHint");
+  if (quickType){ const t = typeById(quickType); h.classList.remove("hide");
+    h.innerHTML = `اضغط على الأسماء لتسجيل <b>${t.emoji} ${esc(t.label)}</b> لهم (الضغطة الثانية تلغيها). <button class="btn sm sec" id="qOff" style="margin-inline-start:6px">إنهاء</button>` }
+  else h.classList.add("hide");
+}
+$("#quickChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; quickType = quickType===b.dataset.id ? null : b.dataset.id; renderQuick() };
+$("#quickHint").onclick = e => { if (e.target.id==="qOff"){ quickType = null; renderQuick() } };
+
+function renderPeople(){
+  const L = curList(), q = norm($("#q").value);
+  const ul = $("#people");
+  if (!L.people.length){
+    ul.innerHTML = `<li class="empty"><div class="ico">👥</div><p>القائمة «${esc(L.name)}» فاضية.<br>أضف الأسماء مرة وحدة، وبعدها سجّل ملاحظاتك يوميًا بضغطة.</p><button class="btn" id="goAdd">➕ أضف الأسماء</button></li>`;
+    return;
+  }
+  const dayE = D.entries.filter(e => e.listId===L.id && e.date===date);
+  const byP = {}; dayE.forEach(e => (byP[e.personId] = byP[e.personId] || []).push(e));
+  const ppl = L.people.filter(p => !q || norm(p.name).includes(q));
+  if (!ppl.length){ ul.innerHTML = `<li class="empty">ما فيه اسم يطابق «${esc($("#q").value)}»</li>`; return }
+  ul.innerHTML = ppl.map(p => {
+    const es = byP[p.id] || [];
+    const b = es.map(e => `<span class="bdg ${entryKind(e)}">${esc(entryLabel(e))}</span>`).join("");
+    return `<li class="person" data-id="${p.id}"><div class="av">${esc(p.name.trim().charAt(0))}</div>
+      <div class="nm"><b>${esc(p.name)}</b>${b?`<div class="badges">${b}</div>`:""}</div><span class="go">‹</span></li>`;
+  }).join("");
+}
+function renderStats(){
+  const L = curList(), dayE = D.entries.filter(e => e.listId===L.id && e.date===date);
+  if (!dayE.length){ $("#dayStats").innerHTML = L.people.length ? `<span>لا توجد ملاحظات في هذا اليوم</span>` : ""; return }
+  const c = {}; dayE.forEach(e => { const k = e.typeId || "_t"; c[k] = (c[k]||0)+1 });
+  $("#dayStats").innerHTML = Object.entries(c).map(([k,n]) => {
+    if (k==="_t") return `<span>📝 ملاحظات نصية: ${n}</span>`;
+    const t = typeById(k); return t ? `<span>${t.emoji} ${esc(t.label)}: ${n}</span>` : "";
+  }).join("");
+}
+$("#q").oninput = renderPeople;
+$("#people").onclick = e => {
+  if (e.target.id==="goAdd"){ show("set"); setTimeout(()=>$("#bulkNames").focus(), 50); return }
+  const li = e.target.closest(".person"); if (!li) return;
+  const pid = li.dataset.id;
+  if (quickType){
+    const t = typeById(quickType), on = toggleType(pid, quickType);
+    toast((on ? "✔ " : "✖ أُلغي: ") + t.emoji + " " + t.label + " — " + personName(curList(), pid));
+    renderPeople(); renderStats();
+    const n = document.querySelector(`.person[data-id="${pid}"]`); if (n) n.classList.add("flash");
+  } else openPerson(pid);
+};
+function toggleType(pid, typeId){
+  const L = curList();
+  const i = D.entries.findIndex(e => e.listId===L.id && e.personId===pid && e.date===date && e.typeId===typeId);
+  if (i >= 0){ D.entries.splice(i,1); save(); return false }
+  D.entries.push({id:uid(), listId:L.id, personId:pid, date, typeId, text:"", ts:Date.now()}); save(); return true;
+}
+function renderRec(){ renderDate(); renderQuick(); renderPeople(); renderStats() }
+
+/* ================= نافذة الشخص ================= */
+let sheetPid = null;
+function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div>` + html; $("#ov").classList.add("open"); document.body.style.overflow = "hidden" }
+function closeSheet(){ $("#ov").classList.remove("open"); document.body.style.overflow = ""; sheetPid = null; if (view==="rec") renderRec(); else if (view==="rep") renderRep() }
+$("#ov").onclick = e => { if (e.target.id==="ov") closeSheet() };
+document.addEventListener("keydown", e => { if (e.key==="Escape" && $("#ov").classList.contains("open")) closeSheet() });
+
+function openPerson(pid){ sheetPid = pid; drawPerson() }
+function drawPerson(){
+  const L = curList(), p = L.people.find(x => x.id===sheetPid); if (!p) return closeSheet();
+  const es = entriesFor(L.id, p.id, date).sort((a,b)=>a.ts-b.ts);
+  const has = new Set(es.filter(e=>e.typeId).map(e=>e.typeId));
+  const all = D.entries.filter(e => e.listId===L.id && e.personId===p.id);
+  const pos = all.filter(e=>entryKind(e)==="pos").length, neg = all.filter(e=>entryKind(e)==="neg").length;
+  openSheet(`
+    <h2>${esc(p.name)}</h2>
+    <div class="sub">${fmtG(date)} · إجمالي سجله: <span class="num pos">${pos} إيجابية</span> · <span class="num neg">${neg} سلبية</span></div>
+    <h3>اضغط لتسجيل الملاحظة (الضغطة الثانية تلغيها)</h3>
+    <div class="chips" id="pChips">${D.types.map(t => `<button class="chip ${t.kind} ${has.has(t.id)?"on":""}" data-id="${t.id}">${t.emoji} ${esc(t.label)}</button>`).join("")}</div>
+    <h3>ملاحظة مكتوبة</h3>
+    <textarea id="pText" placeholder="اكتب ملاحظة… (مثال: تأخر ١٥ دقيقة عن الحصة الثالثة)"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="pAdd">إضافة الملاحظة</button><span class="grow"></span><button class="btn sec" id="pHist">📜 سجله كاملًا</button></div>
+    <h3>ملاحظات هذا اليوم</h3>
+    ${es.length ? `<ul class="elist">${es.map(e => `<li><span class="t"><span class="bdg ${entryKind(e)}">${esc(entryLabel(e))}</span></span><button class="x" data-del="${e.id}" aria-label="حذف">🗑</button></li>`).join("")}</ul>` : `<p class="mini">لا توجد ملاحظات بعد.</p>`}
+    <div class="row" style="margin-top:14px"><button class="btn sec grow" id="pClose">تم</button></div>
+  `);
+  $("#pChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; toggleType(p.id, b.dataset.id); drawPerson() };
+  $("#pAdd").onclick = () => {
+    const v = $("#pText").value.trim(); if (!v) { $("#pText").focus(); return }
+    D.entries.push({id:uid(), listId:L.id, personId:p.id, date, typeId:null, text:v, ts:Date.now()}); save(); toast("✔ أُضيفت الملاحظة"); drawPerson();
+  };
+  $("#pHist").onclick = () => openHistory(p.id);
+  $("#pClose").onclick = closeSheet;
+  $("#sheet").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { D.entries = D.entries.filter(e => e.id!==b.dataset.del); save(); drawPerson() });
+}
+
+function openHistory(pid){
+  const L = curList(), p = L.people.find(x => x.id===pid); if (!p) return;
+  sheetPid = pid;
+  const all = D.entries.filter(e => e.listId===L.id && e.personId===pid).sort((a,b)=> b.date.localeCompare(a.date) || b.ts-a.ts);
+  const c = {}; all.forEach(e => { const k = e.typeId || "_t"; c[k] = (c[k]||0)+1 });
+  const sum = Object.entries(c).map(([k,n]) => { if (k==="_t") return `<span class="bdg txt">📝 نصية: ${n}</span>`; const t = typeById(k); return t ? `<span class="bdg ${t.kind}">${t.emoji} ${esc(t.label)}: ${n}</span>` : "" }).join("");
+  let html = "", last = "";
+  all.forEach(e => { if (e.date!==last){ if (last) html += "</ul>"; html += `<div class="dayh">${fmtShort(e.date)}</div><ul class="elist">`; last = e.date }
+    html += `<li><span class="t"><span class="bdg ${entryKind(e)}">${esc(entryLabel(e))}</span></span><button class="x" data-del="${e.id}">🗑</button></li>` });
+  if (last) html += "</ul>";
+  openSheet(`
+    <h2>📜 سجل ${esc(p.name)}</h2>
+    <div class="sub">${esc(L.name)} · ${all.length} ملاحظة</div>
+    <div class="badges">${sum || ""}</div>
+    ${html || `<p class="mini">لا توجد ملاحظات مسجلة.</p>`}
+    <div class="row" style="margin-top:14px">
+      <button class="btn sm" id="hShare">📤 مشاركة السجل</button>
+      <span class="grow"></span><button class="btn sec" id="hClose">إغلاق</button>
+    </div>`);
+  $("#hClose").onclick = closeSheet;
+  $("#hShare").onclick = () => {
+    let t = `📜 سجل ملاحظات: ${p.name}\n(${L.name})\n`, ld = "";
+    all.slice().reverse().forEach(e => { if (e.date!==ld){ t += `\n▪️ ${fmtShort(e.date)}\n`; ld = e.date } t += `  - ${entryLabel(e)}\n` });
+    shareText(t);
+  };
+  $("#sheet").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("حذف هذه الملاحظة؟")) return; D.entries = D.entries.filter(e => e.id!==b.dataset.del); save(); openHistory(pid) });
+}
+
+/* ================= التقارير ================= */
+const RANGES = [["day","اليوم المحدد"],["week","آخر ٧ أيام"],["month","هذا الشهر"],["all","الكل"]];
+let range = "week";
+function setRange(r){
+  range = r; const t = todayISO();
+  if (r==="day"){ $("#rFrom").value = date; $("#rTo").value = date }
+  else if (r==="week"){ $("#rFrom").value = addDays(t,-6); $("#rTo").value = t }
+  else if (r==="month"){ $("#rFrom").value = t.slice(0,8)+"01"; $("#rTo").value = t }
+  else { const ds = D.entries.map(e=>e.date).sort(); $("#rFrom").value = ds[0] || t; $("#rTo").value = ds[ds.length-1] || t }
+}
+function rangeEntries(){
+  const L = curList(), f = $("#rFrom").value, to = $("#rTo").value;
+  return D.entries.filter(e => e.listId===L.id && (!f || e.date>=f) && (!to || e.date<=to));
+}
+function reportModel(){
+  const L = curList(), es = rangeEntries();
+  const usedTypes = D.types.filter(t => es.some(e => e.typeId===t.id));
+  const hasText = es.some(e => !e.typeId);
+  const rows = L.people.map(p => {
+    const pe = es.filter(e => e.personId===p.id);
+    return { p, counts: usedTypes.map(t => pe.filter(e=>e.typeId===t.id).length), text: pe.filter(e=>!e.typeId).length,
+      pos: pe.filter(e=>entryKind(e)==="pos").length, neg: pe.filter(e=>entryKind(e)==="neg").length, total: pe.length };
+  }).filter(r => r.total).sort((a,b) => b.neg-a.neg || b.total-a.total);
+  return { L, es, usedTypes, hasText, rows };
+}
+function renderRep(){
+  $("#rangeSeg").innerHTML = RANGES.map(([k,l]) => `<button class="chip neu ${range===k?"on":""}" data-r="${k}">${l}</button>`).join("");
+  const M = reportModel();
+  $("#rTitle").textContent = `ملخص «${M.L.name}» من ${$("#rFrom").value} إلى ${$("#rTo").value}`;
+  if (!M.rows.length){ $("#rTable").innerHTML = `<tr><td class="empty">لا توجد ملاحظات في هذه الفترة.</td></tr>`; $("#rLog").innerHTML = ""; return }
+  $("#rTable").innerHTML = `<tr><th>الاسم</th>${M.usedTypes.map(t=>`<th>${t.emoji}<br>${esc(t.label)}</th>`).join("")}${M.hasText?"<th>📝<br>نصية</th>":""}<th>إيجابية</th><th>سلبية</th></tr>` +
+    M.rows.map(r => `<tr class="clk" data-id="${r.p.id}"><td>${esc(r.p.name)}</td>${r.counts.map(n=>`<td>${n||"·"}</td>`).join("")}${M.hasText?`<td>${r.text||"·"}</td>`:""}<td class="num pos">${r.pos||"·"}</td><td class="num neg">${r.neg||"·"}</td></tr>`).join("");
+  const byD = {}; M.es.forEach(e => (byD[e.date] = byD[e.date] || []).push(e));
+  $("#rLog").innerHTML = Object.keys(byD).sort().reverse().map(d => `<div class="dayh">${fmtShort(d)}</div><ul class="elist">${
+    byD[d].sort((a,b)=>a.ts-b.ts).map(e => `<li><span class="t"><b>${esc(personName(M.L,e.personId))}</b> — <span class="bdg ${entryKind(e)}">${esc(entryLabel(e))}</span></span></li>`).join("")}</ul>`).join("");
+}
+$("#rangeSeg").onclick = e => { const b = e.target.closest("[data-r]"); if (!b) return; setRange(b.dataset.r); renderRep() };
+$("#rFrom").onchange = $("#rTo").onchange = () => { range = ""; renderRep() };
+$("#rTable").onclick = e => { const tr = e.target.closest("tr.clk"); if (tr) openHistory(tr.dataset.id) };
+$("#rPrint").onclick = () => window.print();
+$("#rShare").onclick = () => {
+  const M = reportModel(); if (!M.es.length) return toast("لا توجد ملاحظات للمشاركة");
+  const f = $("#rFrom").value, t = $("#rTo").value;
+  let s = `📝 ملاحظات «${M.L.name}»\n${f===t ? fmtG(f) : `من ${fmtShort(f)} إلى ${fmtShort(t)}`}\n`;
+  if (f===t){
+    // يوم واحد: نجمعها حسب نوع الملاحظة
+    const g = {};
+    M.es.forEach(e => { const k = e.typeId ? entryLabel(e) : "📝 ملاحظات"; (g[k] = g[k] || []).push(e.typeId ? personName(M.L,e.personId) : personName(M.L,e.personId)+": "+e.text) });
+    Object.entries(g).forEach(([k,ns]) => { s += `\n${k} (${ns.length}):\n` + ns.map(n=>"  - "+n).join("\n") + "\n" });
+  } else {
+    M.rows.forEach(r => { s += `\n▪️ ${r.p.name}: ` + M.usedTypes.map((ty,i)=> r.counts[i] ? `${ty.emoji}${ty.label} ${r.counts[i]}` : "").filter(Boolean).concat(r.text?[`📝 ${r.text}`]:[]).join("، ") });
+  }
+  shareText(s.trim());
+};
+$("#rCsv").onclick = () => {
+  const M = reportModel(); if (!M.es.length) return toast("لا توجد ملاحظات للتصدير");
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const lines = [["التاريخ","اليوم","الاسم","الملاحظة","التصنيف"].map(q).join(",")];
+  const kindAr = {pos:"إيجابية",neg:"سلبية",neu:"محايدة",txt:"نصية"};
+  M.es.slice().sort((a,b)=> a.date.localeCompare(b.date) || a.ts-b.ts).forEach(e => {
+    const t = typeById(e.typeId);
+    lines.push([e.date, parseISO(e.date).toLocaleDateString("ar",{weekday:"long"}), personName(M.L,e.personId), e.typeId ? (t ? t.label : "") : e.text, kindAr[entryKind(e)]].map(q).join(","));
+  });
+  lines.push("");
+  lines.push([ "الاسم", ...M.usedTypes.map(t=>t.label), ...(M.hasText?["نصية"]:[]), "إيجابية", "سلبية" ].map(q).join(","));
+  M.rows.forEach(r => lines.push([r.p.name, ...r.counts, ...(M.hasText?[r.text]:[]), r.pos, r.neg].map(q).join(",")));
+  download(`ملاحظات-${M.L.name}-${$("#rFrom").value}_${$("#rTo").value}.csv`, "﻿"+lines.join("\r\n"), "text/csv;charset=utf-8");
+};
+
+async function shareText(t){
+  if (navigator.share){ try { await navigator.share({text:t}); return } catch(e){ if (e.name==="AbortError") return } }
+  window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank");
+}
+function download(name, content, type){
+  const blob = new Blob([content], {type}), file = new File([blob], name, {type});
+  if (navigator.canShare && navigator.canShare({files:[file]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)){
+    navigator.share({files:[file]}).catch(()=>{}); return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() }, 500);
+}
+
+/* ================= الإعدادات ================= */
+function renderSet(){
+  $("#setLists").innerHTML = D.lists.map(l => `<li><span>${l.id===D.cur?"✅ ":""}${esc(l.name)} <small class="mini">(${l.people.length} اسم)</small></span>
+    <button class="btn sm sec" data-pick="${l.id}">اختيار</button><button class="btn sm sec" data-ren="${l.id}">✏️</button><button class="btn sm danger" data-dl="${l.id}">🗑</button></li>`).join("");
+  const L = curList();
+  $("#setListName").textContent = L.name;
+  $("#namesCount").textContent = L.people.length ? `${L.people.length} اسم في القائمة` : "";
+  $("#setPeople").innerHTML = L.people.map(p => `<li><span>${esc(p.name)}</span><button class="x" data-pren="${p.id}">✏️</button><button class="x" data-pdel="${p.id}">🗑</button></li>`).join("");
+  $("#setTypes").innerHTML = D.types.map((t,i) => `<li><span><span class="bdg ${t.kind}">${t.emoji} ${esc(t.label)}</span></span>
+    <button class="x" data-up="${i}" ${i?"":"disabled"} title="أعلى">▲</button><button class="x" data-tren="${t.id}">✏️</button><button class="x" data-tdel="${t.id}">🗑</button></li>`).join("");
+}
+$("#addList").onclick = () => { const v = $("#newList").value.trim(); if (!v) return $("#newList").focus();
+  const l = {id:uid(), name:v, people:[]}; D.lists.push(l); D.cur = l.id; save(); $("#newList").value = ""; renderAll(); toast("✔ أُنشئت القائمة، أضف أسماءها") };
+$("#setLists").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pick){ D.cur = b.dataset.pick; save(); renderAll() }
+  if (b.dataset.ren){ const l = D.lists.find(x=>x.id===b.dataset.ren), v = prompt("الاسم الجديد للقائمة", l.name); if (v && v.trim()){ l.name = v.trim(); save(); renderAll() } }
+  if (b.dataset.dl){
+    if (D.lists.length===1) return toast("لازم تبقى قائمة وحدة على الأقل");
+    const l = D.lists.find(x=>x.id===b.dataset.dl);
+    if (!confirm(`حذف قائمة «${l.name}» وكل ملاحظاتها نهائيًا؟`)) return;
+    D.lists = D.lists.filter(x=>x!==l); D.entries = D.entries.filter(e=>e.listId!==l.id);
+    if (D.cur===l.id) D.cur = D.lists[0].id; save(); renderAll();
+  }
+};
+$("#addNames").onclick = () => {
+  const L = curList(), have = new Set(L.people.map(p=>norm(p.name)));
+  const names = $("#bulkNames").value.split(/\r?\n/).map(s => s.split("\t")[0].replace(/^\s*\d+[\s.\-)]+/,"").trim()).filter(Boolean);
+  let added = 0, dup = 0;
+  names.forEach(n => { if (have.has(norm(n))) { dup++; return } have.add(norm(n)); L.people.push({id:uid(), name:n}); added++ });
+  if (!added && !dup) return $("#bulkNames").focus();
+  save(); $("#bulkNames").value = ""; renderAll();
+  toast(`✔ أُضيف ${added} اسم` + (dup ? ` (تجاهلت ${dup} مكرر)` : ""));
+};
+$("#setPeople").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const L = curList();
+  if (b.dataset.pren){ const p = L.people.find(x=>x.id===b.dataset.pren), v = prompt("تعديل الاسم", p.name); if (v && v.trim()){ p.name = v.trim(); save(); renderAll() } }
+  if (b.dataset.pdel){ const p = L.people.find(x=>x.id===b.dataset.pdel);
+    if (!confirm(`حذف «${p.name}» وكل ملاحظاته؟`)) return;
+    L.people = L.people.filter(x=>x!==p); D.entries = D.entries.filter(e=>!(e.listId===L.id && e.personId===p.id)); save(); renderAll() }
+};
+$("#addType").onclick = () => { const label = $("#tLabel").value.trim(); if (!label) return $("#tLabel").focus();
+  D.types.push({id:uid(), emoji:$("#tEmoji").value.trim() || "•", label, kind:$("#tKind").value}); save();
+  $("#tLabel").value = ""; $("#tEmoji").value = ""; renderAll(); toast("✔ أُضيف النوع") };
+$("#setTypes").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.up){ const i = +b.dataset.up; [D.types[i-1], D.types[i]] = [D.types[i], D.types[i-1]]; save(); renderAll() }
+  if (b.dataset.tren){ const t = typeById(b.dataset.tren), v = prompt("اسم النوع", t.label); if (v && v.trim()){ t.label = v.trim();
+      const em = prompt("الرمز (إيموجي)", t.emoji); if (em !== null && em.trim()) t.emoji = em.trim(); save(); renderAll() } }
+  if (b.dataset.tdel){ const t = typeById(b.dataset.tdel), n = D.entries.filter(e=>e.typeId===t.id).length;
+    if (!confirm(`حذف نوع «${t.label}»؟` + (n ? `\nسيُحذف معه ${n} ملاحظة مسجلة بهذا النوع.` : ""))) return;
+    D.types = D.types.filter(x=>x!==t); D.entries = D.entries.filter(e=>e.typeId!==t.id); if (quickType===t.id) quickType = null; save(); renderAll() }
+};
+$("#bkSave").onclick = () => download(`نسخة-الملاحظات-${todayISO()}.json`, JSON.stringify(D), "application/json");
+$("#bkLoad").onclick = () => $("#bkFile").click();
+$("#bkFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const x = JSON.parse(await f.text()); if (!Array.isArray(x.lists) || !Array.isArray(x.types) || !Array.isArray(x.entries)) throw 0;
+    if (!confirm("استعادة هذه النسخة؟ ستحلّ محل البيانات الحالية في هذا الجهاز.")) return;
+    D = x; if (!D.lists.some(l=>l.id===D.cur)) D.cur = D.lists[0].id; save(); renderAll(); toast("✔ تمت الاستعادة") }
+  catch(_) { alert("الملف غير صالح") }
+  e.target.value = "";
+};
+
+/* ================= التنقل ================= */
+function show(v){
+  view = v;
+  ["rec","rep","set"].forEach(k => $("#v-"+k).classList.toggle("hide", k!==v));
+  document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.v===v));
+  if (v==="rep"){ if (range) setRange(range); renderRep() }
+  if (v==="set") renderSet();
+  if (v==="rec") renderRec();
+  window.scrollTo(0,0);
+}
+document.querySelector("nav.bottom").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v) };
+function renderAll(){ renderTabs(); if (view==="rec") renderRec(); if (view==="rep"){ if (range) setRange(range); renderRep() } if (view==="set") renderSet() }
+
+renderAll();
+// يتحدث تاريخ «اليوم» تلقائيًا لو بقي البرنامج مفتوحًا لليوم التالي
+let lastToday = todayISO();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && todayISO()!==lastToday){ if (date===lastToday) date = todayISO(); lastToday = todayISO(); renderAll() } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
