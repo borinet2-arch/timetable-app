@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطة قناة دهشة</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, energetic: a creator's channel bible
+   IDEA the channel's own YouTube header, then the production board pinned on the studio wall
+   PICTURE a live mock of the channel page (banner, round logo, name, subscribe) on a red field
+   COLOUR brand red #E8261A ground, ink #141414, white panels, spark yellow #FFD23F for what matters
+   TYPE Lalezar (display, the logo face) + IBM Plex Sans Arabic
+   LAYOUT red band with the mock full width; then schedule as a list with large hanging days; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#141414,#f3efea);--mut:light-dark(#5b5650,#b4aca3);--line:light-dark(#e6e1db,#2d2a27);--panel:light-dark(#f7f4f0,#1c1a18);--red:#E8261A;--yel:#FFD23F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2{font-family:Lalezar,'IBM Plex Sans Arabic',serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--red);color:#fff}
+.hero p.lead{font-size:18px;max-width:62ch;margin-top:10px}
+.mock{margin-top:26px;background:#0f0f0f;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -20px #0008}
+.mock .ban{aspect-ratio:2560/423;background:url(brand/banner-2560x1440.png) center/100% auto}
+.mock .row{display:flex;gap:18px;align-items:center;padding:18px clamp(14px,3vw,28px);color:#fff;flex-wrap:wrap}
+.mock .av{width:clamp(64px,10vw,112px);aspect-ratio:1;border-radius:50%;flex:none}
+.mock .nm{font-family:Lalezar,serif;font-size:clamp(26px,4vw,40px);line-height:1.1}
+.mock .meta{color:#aaa;font-size:14px}
+.mock .sub{margin-inline-start:auto;background:#fff;color:#0f0f0f;border-radius:999px;padding:10px 22px;font-weight:700;font-size:15px}
+.mock .tabs{display:flex;gap:22px;padding:0 clamp(14px,3vw,28px);border-bottom:1px solid #333;color:#aaa;font-size:15px;overflow-x:auto}
+.mock .tabs span{padding:10px 0;white-space:nowrap}.mock .tabs span:first-child{color:#fff;border-bottom:2px solid #fff}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--panel);outline:2px solid var(--red)}
+.mut{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:14px}
+.names div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.names b{font-family:Lalezar,serif;font-weight:400;font-size:26px;display:block;line-height:1.2}
+.names .pick{background:var(--red);color:#fff;border-color:var(--red)}
+.btn{font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:15px/1.8 inherit;font-family:inherit;margin:10px 0}
+.week{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}
+.week li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.week .d{font-family:Lalezar,serif;font-size:30px;line-height:1}
+.week .t{white-space:nowrap;font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 9px;margin-inline-end:8px;vertical-align:2px}
+.L{background:var(--red);color:#fff}.S{background:var(--yel);color:#141414}.C{background:var(--ink);color:var(--bg)}
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px}
+.wk h3{font-family:Lalezar,serif;font-weight:400;font-size:26px}
+.vid{border-top:1px solid var(--line);padding:12px 0}
+.vid .ti{font-weight:700;font-size:17px}
+.vid .hk{color:var(--mut);font-size:15px}
+.vid .th{font-size:14px}
+.sh{margin:6px 0 0;padding-inline-start:20px}
+.sh li{margin:3px 0}
+.tl{margin:18px 0 8px}
+.tl .bar{display:flex;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.tl .bar div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;padding:0 4px;text-align:center;line-height:1.2}
+.tl .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 22px;margin-top:12px;font-size:15px}
+.leg b{display:block}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap;font-weight:700}
+.scroll{overflow-x:auto}
+.ok li{margin:6px 0}
+.assets{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+.assets figure{margin:0}.assets figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.dark{background:#141414;color:#f3efea}
+.dark .card{background:#1f1d1b;border-color:#34302c}
+.dark .mut{color:#b4aca3}
+footer{font-size:14px}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}.weeks,.grid2,.assets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.week li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.week .d{grid-column:1}.week .t{grid-column:2;grid-row:1}.week .w{grid-column:1/-1}.mock .sub{margin-inline-start:0}table{font-size:14px}th,td{padding:8px 6px}.tl .bar div{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <h1>قناة «دهشة»: الهوية، الجدول الأسبوعي، وخطة الاحتفاظ بالمشاهد</h1>
+  <p class="lead">فيديوهان طويلان أسبوعياً (الإثنين والخميس) وخمسة مقاطع Shorts، ضمن أربع فئات ثابتة. كل فيديو يُبنى بالترتيب: العنوان والصورة المصغّرة أولاً، ثم أول ٣٠ ثانية، ثم بقية النص.</p>
+  <div class="mock" aria-label="معاينة صفحة القناة">
+   <div class="ban" role="img" aria-label="بانر القناة"></div>
+   <div class="row">
+    <img class="av" src="brand/logo-800.png" alt="شعار دهشة">
+    <div><div class="nm">دهشة</div><div class="meta">@dahsha · معلومة واحدة تغيّر نظرتك للعالم</div></div>
+    <span class="sub">اشتراك</span>
+   </div>
+   <div class="tabs"><span>الرئيسية</span><span>الفيديوهات</span><span>Shorts</span><span>قوائم التشغيل</span><span>المنشورات</span></div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav" aria-label="الأقسام">
+ <a href="#identity">الاسم والهوية</a><a href="#schedule">الجدول الأسبوعي</a><a href="#videos">الفيديوهات المقترحة</a><a href="#algo">الخوارزمية والاحتفاظ</a><a href="#quality">الجودة العالية</a><a href="#workflow">سير العمل</a><a href="#assets">ملفات التصميم</a>
+</nav>
+
+<section class="band" id="identity"><div class="wrap">
+ <h2>الاسم: «دهشة» لأنه قصير ويسهل تذكّره ويصف شعور المشاهد</h2>
+ <p>كلمة واحدة من أربعة أحرف، تُقرأ بسرعة على الجوال، وتصلح للصوت أيضاً حين تقولها في الفيديو. الشعار عين مفتوحة بدهشة وفي بؤبؤها شرارة: يبقى واضحاً حتى في الدائرة الصغيرة بجانب كل فيديو.</p>
+ <div class="names">
+  <div class="pick"><b>دهشة</b>المختار · @dahsha</div>
+  <div><b>ومضة</b>بديل أول · @wamdah.info</div>
+  <div><b>كنت تعرف؟</b>بديل ثانٍ · سؤال يفتح الفضول</div>
+  <div><b>عالم غريب</b>بديل ثالث · أوسع للقصص</div>
+ </div>
+ <p class="mut" style="margin-top:12px">تأكد بنفسك أن المعرّف (@) متاح على يوتيوب وتيك توك وإنستغرام قبل الاعتماد؛ لم أستطع التحقق من ذلك.</p>
+ <div class="grid2" style="margin-top:18px">
+  <div>
+   <h3>وصف القناة (قسم «حول»)</h3>
+<pre id="about">في «دهشة» نختار لك كل أسبوع حقائق حقيقية ومثبتة تجعلك تقول: معقول؟!
+عن جسم الإنسان، والكون، والتاريخ، وأسرار الأشياء اليومية.
+
+فيديو طويل كل إثنين وخميس الساعة ٥ مساءً بتوقيت مكة، ومقاطع قصيرة يومياً.
+كل معلومة مع مصدرها في الوصف.
+
+اشترك وفعّل الجرس 🔔 حتى لا تفوتك الدهشة القادمة.</pre>
+   <button class="btn" data-copy="about">نسخ الوصف</button> <span class="mut" id="msg-about" aria-live="polite"></span>
+  </div>
+  <div>
+   <h3>الفئات الأربع الثابتة</h3>
+   <div class="card" style="margin-top:6px">
+    <p><b>جسمك وعقلك:</b> النوم، الذاكرة، الحواس، غرائب الجسم.</p>
+    <p><b>الكون والطبيعة:</b> الفضاء، الأرض، الحيوانات، الظواهر.</p>
+    <p><b>التاريخ والغرائب:</b> قصص حقيقية لا تُصدَّق، حضارات، أحداث.</p>
+    <p style="margin:0"><b>لماذا؟</b> أسرار أشياء نستخدمها كل يوم، واختراعات بالصدفة.</p>
+   </div>
+   <p class="mut" style="margin-top:10px">التنويع بين الفئات يعطي الخوارزمية جمهوراً واضحاً (محبي المعلومات العامة) دون أن يملّ المشاهد.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band dark" id="schedule"><div class="wrap">
+ <h2>الجدول الثابت كل ٧ أيام</h2>
+ <p class="mut">النشر ٥ مساءً بتوقيت مكة: قبل ذروة المشاهدة في الخليج (٧–١١ مساءً) بساعتين، فيأخذ يوتيوب وقتاً لاختبار الفيديو على عيّنة من المشاهدين قبل الذروة. ثبّت اليوم والساعة ولا تغيّرهما.</p>
+ <ul class="week" style="border-color:#f3efea">
+  <li><span class="d">السبت</span><span class="w"><span class="tag S">Short</span>حقيقة سريعة من فئة «لماذا؟» + الرد على التعليقات</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الأحد</span><span class="w"><span class="tag S">Short</span>مقطع تشويقي من فيديو الإثنين، مع رابط «فيديو ذو صلة»</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الإثنين</span><span class="w"><span class="tag L">طويل</span>الفيديو الأول ٨–١٢ دقيقة (جسمك وعقلك / الكون)</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الثلاثاء</span><span class="w"><span class="tag S">Short</span>حقيقة سريعة + <span class="tag C">منشور</span>تصويت: «أي موضوع يوم الخميس؟»</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الأربعاء</span><span class="w"><span class="tag S">Short</span>مقطع تشويقي من فيديو الخميس</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الخميس</span><span class="w"><span class="tag L">طويل</span>الفيديو الثاني ١٠–١٤ دقيقة (تاريخ وغرائب / لماذا؟): بداية الإجازة، أعلى مشاهدة</span><span class="t">٥:٠٠ م</span></li>
+  <li><span class="d">الجمعة</span><span class="w"><span class="tag S">Short</span>أفضل حقيقة من فيديو الخميس + مراجعة الأرقام وتخطيط الأسبوع القادم</span><span class="t">٢:٠٠ م</span></li>
+ </ul>
+ <p class="mut" style="margin-top:14px">إذا كان الجهد كبيراً في البداية: فيديو طويل واحد (الخميس) و٣ Shorts أفضل من فيديوهين بجودة ضعيفة. الالتزام أهم من الكثرة.</p>
+</div></section>
+
+<section class="band" id="videos"><div class="wrap">
+ <h2>الفيديوهات المقترحة لأول ٤ أسابيع</h2>
+ <p class="mut">لكل فيديو طويل: العنوان، وأول جملة تقولها (الخطّاف)، وفكرة الصورة المصغّرة. تحقق من كل رقم من مصدره قبل التسجيل، وضع المصادر في الوصف.</p>
+ <div class="weeks" id="weeks"></div>
+</div></section>
+
+<section class="band" id="algo" style="background:var(--panel)"><div class="wrap">
+ <h2>كيف يختار يوتيوب فيديوهاتك، وكيف تبقي المشاهد</h2>
+ <p>يوتيوب لا يحكم على «الفيديو» بل على رضا المشاهد. يعرض فيديوك على عيّنة صغيرة، ثم يقيس: هل ضغطوا عليه؟ هل أكملوه؟ هل استمروا في المشاهدة بعده؟ هل أعطوا إشارات رضا (إعجاب، مشاركة، حفظ، اشتراك، استبيانات الرضا)؟ إذا كانت النتائج أفضل من فيديوهات مشابهة يوسّع الدائرة. لذلك أهم رقمين: <b>نسبة النقر (CTR)</b> و<b>مدة المشاهدة / نسبة الاحتفاظ</b>.</p>
+
+ <h3 style="margin-top:20px">خريطة الاحتفاظ لفيديو مدته ١٠ دقائق</h3>
+ <div class="tl">
+  <div class="bar" id="bar"></div>
+  <div class="ax"><span>0:00</span><span>2:30</span><span>5:00</span><span>7:30</span><span>10:00</span></div>
+ </div>
+ <div class="leg" id="leg"></div>
+
+ <div class="grid3" style="margin-top:26px">
+  <div class="card"><h3>أول ٣٠ ثانية</h3><ul class="sh">
+   <li>أول ٥ ثوانٍ تؤكد وعد العنوان مباشرة، بلقطة قوية لا بشعار.</li>
+   <li>لا «السلام عليكم وأهلاً بكم في قناتي» ولا «اشترك» في البداية؛ التحية بعد الخطّاف أو في جملة قصيرة.</li>
+   <li>ارفع الرهان: «والغريب أن العلماء لم يفهموا السبب إلا عام…».</li>
+   <li>وعد بالنهاية: «وآخر معلومة ستغيّر طريقة نومك».</li>
+  </ul></div>
+  <div class="card"><h3>الحفاظ على المشاهد في الوسط</h3><ul class="sh">
+   <li>غيّر الصورة كل ٤–٨ ثوانٍ: لقطة، تقريب، رسم، نص على الشاشة، خريطة.</li>
+   <li>«خطّاف جديد» كل ٦٠–٩٠ ثانية: سؤال مفتوح يُجاب لاحقاً.</li>
+   <li>جمل قصيرة، لغة بيضاء مفهومة لكل العرب، إيقاع صوت متغيّر.</li>
+   <li>موسيقى خلفية تتغيّر مع كل فصل، وأصوات خفيفة مع الانتقالات.</li>
+   <li>احذف كل جملة لا تضيف معلومة أو تشويقاً.</li>
+  </ul></div>
+  <div class="card"><h3>النهاية ومدة الجلسة</h3><ul class="sh">
+   <li>أقوى معلومة في الأخير، ولا تقل «في الختام» (يغادر الناس عندها).</li>
+   <li>آخر ٢٠ ثانية: شاشة نهاية تشير لفيديو محدد: «إذا أدهشتك هذه، فهذا الفيديو أغرب».</li>
+   <li>قوائم تشغيل لكل فئة وسلسلة بأسماء ثابتة.</li>
+   <li>في كل Short ضع رابط «فيديو ذو صلة» لفيديو طويل.</li>
+  </ul></div>
+ </div>
+
+ <div class="grid2" style="margin-top:22px">
+  <div>
+   <h3>العنوان والصورة المصغّرة (يُصمَّمان قبل كتابة النص)</h3>
+   <ul class="sh">
+    <li>العنوان ٤٠–٦٠ حرفاً، يفتح فجوة فضول ويَفي بها الفيديو: «ماذا يحدث لجسمك لو لم تنم ١١ يوماً؟».</li>
+    <li>الصورة المصغّرة لا تكرر العنوان: عنصر واحد كبير، ٣ كلمات كحد أقصى، تباين عالٍ، ألوان القناة (أحمر/أسود/أصفر).</li>
+    <li>اختبرها مصغّرة بعرض ١٦٠ بكسل: هل تُفهم في ثانية؟</li>
+    <li>استخدم «اختبار ومقارنة» في يوتيوب ستوديو لتجربة ٣ صور مصغّرة (وعناوين) على كل فيديو.</li>
+    <li>التضليل يرفع النقر ويخفض الاحتفاظ، فيعاقبك يوتيوب. الوعد لازم يتحقق.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>أرقام تقيس بها نفسك</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>المقياس</th><th>هدف جيد</th><th>متى تتدخل</th></tr></thead>
+    <tbody>
+     <tr><td>نسبة النقر CTR</td><td class="n">٥–١٠٪</td><td>أقل من ٤٪ بعد ٤٨ ساعة: غيّر الصورة المصغّرة</td></tr>
+     <tr><td>الاحتفاظ عند ٠:٣٠</td><td class="n">٧٠٪ فأكثر</td><td>أقل من ٦٠٪: البداية بطيئة أو لا تطابق العنوان</td></tr>
+     <tr><td>متوسط نسبة المشاهدة (طويل)</td><td class="n">٤٠–٥٥٪</td><td>انظر لمنحنى الاحتفاظ وأين ينهار</td></tr>
+     <tr><td>Shorts: شوهد مقابل تخطّى</td><td class="n">٧٠٪+</td><td>أول ثانية ضعيفة: ابدأ بالمعلومة نفسها</td></tr>
+     <tr><td>Shorts: متوسط نسبة المشاهدة</td><td class="n">٩٠–١٢٠٪</td><td>اجعل النهاية تتصل بالبداية لتكرار المشاهدة</td></tr>
+    </tbody>
+   </table></div>
+   <p class="mut" style="margin-top:8px">أرقام تقريبية شائعة بين صنّاع المحتوى؛ قارن كل فيديو بمتوسط قناتك أنت.</p>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:22px">
+  <h3>قواعد يجب الالتزام بها</h3>
+  <ul class="sh">
+   <li>نص ومعلومات أصلية وصوتك أو تعليقك: يوتيوب لا يحقق الربح من المحتوى المكرر أو المعاد تدويره دون قيمة مضافة.</li>
+   <li>لقطات من مكتبات مرخّصة (Pexels وPixabay مجاناً، أو Storyblocks وEnvato باشتراك)، وموسيقى من مكتبة يوتيوب الصوتية.</li>
+   <li>شروط الربح: ١٠٠٠ مشترك + ٤٠٠٠ ساعة مشاهدة خلال ١٢ شهراً، أو ١٠ ملايين مشاهدة Shorts خلال ٩٠ يوماً.</li>
+   <li>اذكر المصادر في الوصف: الثقة هي رأس مال قنوات المعلومات.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="quality"><div class="wrap">
+ <h2>إعدادات الجودة العالية</h2>
+ <p>ارفع بدقة 4K حتى لو صوّرت 1080p: يوتيوب يعطي ملفات 4K ترميزاً أعلى جودة (VP9/AV1)، فتظهر أوضح حتى لمن يشاهد على 1080p.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>البند</th><th>الفيديو الطويل</th><th>Shorts</th></tr></thead>
+  <tbody>
+   <tr><td>الدقة</td><td class="n">3840×2160 (16:9)</td><td class="n">1080×1920 (9:16)</td></tr>
+   <tr><td>معدل الإطارات</td><td>30 fps (أو 60 للحركة السريعة)، نفس معدل التصوير</td><td>30 أو 60 fps</td></tr>
+   <tr><td>الترميز</td><td>H.264 High أو H.265، ملف MP4</td><td>نفسه</td></tr>
+   <tr><td>معدل البت</td><td class="n">35–45 Mbps</td><td class="n">12–15 Mbps</td></tr>
+   <tr><td>الصوت</td><td>AAC، 48kHz، ستيريو، 320–384 kbps، علو ‎-14 LUFS، والذروة ‎-1 dBTP</td><td>نفسه</td></tr>
+   <tr><td>الألوان</td><td>Rec.709 SDR</td><td>نفسه</td></tr>
+   <tr><td>المدة</td><td>٨–١٤ دقيقة</td><td>٣٠–٥٠ ثانية (الحد ٣ دقائق)</td></tr>
+   <tr><td>الصورة المصغّرة</td><td class="n">1280×720، أقل من ٢ ميغا</td><td>تُختار لقطة من المقطع</td></tr>
+  </tbody>
+ </table></div>
+ <div class="grid3" style="margin-top:20px">
+  <div class="card"><h3>الصوت أهم من الصورة</h3><p>المشاهد يتحمّل صورة متوسطة لكنه يغادر من صوت سيئ. ميكروفون ديناميكي USB أو XLR قريب من الفم (١٠–١٥ سم)، وغرفة فيها سجاد وستائر. نظّف الصوت بأداة إزالة الضوضاء ثم Compressor ثم توحيد العلو إلى ‎-14 LUFS.</p></div>
+  <div class="card"><h3>برامج المونتاج</h3><p>DaVinci Resolve (مجاني واحترافي، فيه تصدير 4K وأدوات صوت Fairlight)، أو CapCut للـShorts. استخدم قوالب ثابتة: مقدمة نصية، عناوين فصول، نصوص على الشاشة بخط القناة.</p></div>
+  <div class="card"><h3>المرئيات</h3><p>لقطات 4K مرخّصة، ورسوم متحركة بسيطة (خرائط، أرقام تكبر، مقارنات أحجام)، وصور تاريخية من ويكيميديا مع ذكر الترخيص. لا تترك لقطة ثابتة أكثر من ٨ ثوانٍ.</p></div>
+ </div>
+</div></section>
+
+<section class="band dark" id="workflow"><div class="wrap">
+ <h2>سير العمل الأسبوعي: ٤ مراحل لكل فيديو طويل</h2>
+ <div class="grid2" style="margin-top:12px">
+  <ol class="sh ok">
+   <li><b>الفكرة والتغليف (٣٠ دقيقة):</b> اكتب ١٠ عناوين واختر الأفضل، وارسم الصورة المصغّرة قبل أي شيء.</li>
+   <li><b>البحث والنص (٣ ساعات):</b> ٣ مصادر موثوقة لكل معلومة. النص ١٣٠–١٥٠ كلمة لكل دقيقة. اكتب الخطّاف ٥ مرات.</li>
+   <li><b>التسجيل (ساعة):</b> سجّل الصوت أولاً، ثم ركّب المرئيات عليه.</li>
+   <li><b>المونتاج والنشر (٤–٦ ساعات):</b> مونتاج، ٣ صور مصغّرة للاختبار، وصف، فصول، شاشة نهاية، جدولة النشر.</li>
+  </ol>
+  <div>
+   <h3>قائمة الفحص قبل النشر</h3>
+   <ul class="sh ok">
+    <li>أول ٥ ثوانٍ تؤكد العنوان؟</li>
+    <li>لا لقطة ثابتة أكثر من ٨ ثوانٍ؟</li>
+    <li>الصوت ‎-14 LUFS بلا تشويش؟</li>
+    <li>الوصف: أول سطرين يلخّصان الفيديو، ثم الفصول، ثم المصادر.</li>
+    <li>شاشة النهاية تشير لفيديو محدد، والفيديو في قائمة تشغيل.</li>
+    <li>بعد ٤٨ ساعة: راجع CTR ومنحنى الاحتفاظ، وسجّل ملاحظة للفيديو القادم.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="assets"><div class="wrap">
+ <h2>ملفات التصميم بمقاسات يوتيوب</h2>
+ <div class="assets">
+  <figure><img src="brand/banner-2560x1440.png" alt="بانر قناة دهشة" style="border-radius:12px"><figcaption>البانر 2560×1440 · النص والشعار داخل المنطقة الآمنة 1546×423 فيظهران كاملين على الجوال والكمبيوتر والتلفاز</figcaption></figure>
+  <figure><img src="brand/logo-800.png" alt="شعار دهشة" style="border-radius:50%;width:min(260px,100%)"><figcaption>الشعار 800×800 (يوتيوب يقصّه دائرة) · ومعه علامة مائية 150×150 للفيديوهات</figcaption></figure>
+ </div>
+ <p class="mut" style="margin-top:14px">الملفات في المستودع داخل مجلد youtube-channel/brand، ومعها logo.svg وbanner.html لتعديل النصوص أو المواعيد لاحقاً.</p>
+</div></section>
+
+<footer class="band dark"><div class="wrap mut">العناوين والأرقام في الخطة اقتراحات؛ تحقق من كل معلومة من مصدر موثوق قبل النشر.</div></footer>
+
+<script>
+{
+ const W=[
+  {long:[
+   {t:"ماذا يحدث لجسمك لو لم تنم ١١ يوماً؟",h:"في عام ١٩٦٤ قرر طالب أمريكي أن يبقى مستيقظاً ٢٦٤ ساعة… وفي اليوم الرابع بدأ يرى أشياء غير موجودة.",th:"وجه بعينين حمراوين + «١١ يوماً»"},
+   {t:"أعمق حفرة حفرها الإنسان… ولماذا أغلقوها؟",h:"حفروا ١٢ كيلومتراً في الأرض، ثم توقفوا فجأة. السبب لم يكن المال.",th:"غطاء معدني صدئ على الأرض + «١٢ كم»"}],
+   sh:["الأخطبوط له ٣ قلوب ودمه أزرق","كليوباترا أقرب زمنياً لهبوط القمر من بناء الهرم الأكبر","الموز مشعّ قليلاً، وهذا طبيعي","يوم على كوكب الزهرة أطول من سنته","رائحة المطر لها اسم: البتريكور"]},
+  {long:[
+   {t:"لماذا لا تتذكر أي شيء قبل عمر ٣ سنوات؟",h:"عشت ثلاث سنوات كاملة… ولا تملك منها ذكرى واحدة حقيقية. أين ذهبت؟",th:"صورة طفل ضبابية + علامة استفهام"},
+   {t:"الرجل الذي نجا من قنبلتين نوويتين",h:"كان في هيروشيما يوم القنبلة الأولى. بعد ثلاثة أيام عاد إلى مدينته: ناغازاكي.",th:"سحابتان نوويتان + رجل في المنتصف"}],
+   sh:["أسماك القرش أقدم من الأشجار","قلبك ينبض نحو ١٠٠ ألف مرة يومياً","جامعة أكسفورد أقدم من حضارة الأزتك","لا تستطيع الدندنة وأنفك مغلق: جرّب","الفيل لا يستطيع القفز"]},
+  {long:[
+   {t:"الضوء يصلك من الشمس في ٨ دقائق… لكنه بدأ رحلته قبل آلاف السنين",h:"الضوء الذي يلمس وجهك الآن خرج من سطح الشمس قبل ٨ دقائق فقط، لكن قصته بدأت قبل ذلك بكثير.",th:"شمس + ساعة رملية"},
+   {t:"مدينة كاملة تحت الأرض اكتُشفت بالصدفة",h:"رجل يرمّم بيته عام ١٩٦٣ هدم جداراً… فوجد خلفه مدينة تتسع لآلاف الناس.",th:"ممر حجري مضيء + «٨٥ متراً تحت الأرض»"}],
+   sh:["برج إيفل يطول نحو ١٥ سم في الصيف","دماغك يستهلك نحو ٢٠٪ من طاقة جسمك","الموز يُعدّ توتاً علمياً والفراولة لا","أصابعك لا تحتوي عضلات","أقصر حرب في التاريخ: أقل من ساعة"]},
+  {long:[
+   {t:"لماذا البحر مالح والأنهار عذبة؟",h:"كل نهر في العالم يصب في البحر… فلماذا لا يصبح البحر عذباً؟",th:"كوب ماء نصفه بحر ونصفه نهر"},
+   {t:"١٠ أشياء تستخدمها كل يوم اختُرعت بالخطأ",h:"مهندس وقف أمام جهاز رادار، فذابت قطعة الحلوى في جيبه. هكذا بدأ الميكروويف.",th:"ميكروويف يخرج منه شرر + «بالغلط!»"}],
+   sh:["لماذا يُبكينا البصل؟","العسل يمكن أن يبقى صالحاً آلاف السنين","النحل يستطيع التعرّف على الوجوه","لماذا يقشعر جلدك؟","القارة القطبية الجنوبية تحمل نحو ٧٠٪ من المياه العذبة"]}
+ ];
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const days=["الإثنين","الخميس"];
+ document.getElementById('weeks').innerHTML=W.map((w,i)=>`<div class="card wk"><h3>الأسبوع ${["الأول","الثاني","الثالث","الرابع"][i]}</h3>${w.long.map((v,j)=>`<div class="vid"><span class="tag L">${days[j]}</span><div class="ti">${esc(v.t)}</div><div class="hk">الخطّاف: «${esc(v.h)}»</div><div class="th">الصورة المصغّرة: ${esc(v.th)}</div></div>`).join('')}<div class="vid"><span class="tag S">Shorts الأسبوع</span><ul class="sh">${w.sh.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`).join('');
+
+ const seg=[
+  {w:1,c:"#141414",n:"٠–٥ ث",d:"تأكيد وعد العنوان بأقوى لقطة"},
+  {w:4,c:"#E8261A",n:"الخطّاف",d:"٥–٣٠ ث: رفع الرهان + وعد بمفاجأة في النهاية"},
+  {w:20,c:"#c23a2f",n:"الفصل ١",d:"أسهل جزء وأكثره إثارة أولاً، ينتهي بسؤال مفتوح"},
+  {w:2,c:"#FFD23F",n:"",d:"خطّاف متجدد كل ٦٠–٩٠ ثانية"},
+  {w:25,c:"#9c3028",n:"الفصل ٢",d:"تعمّق + قصة إنسانية + أرقام مرئية"},
+  {w:2,c:"#FFD23F",n:"",d:""},
+  {w:25,c:"#c23a2f",n:"الفصل ٣",d:"المنعطف: المعلومة التي لا يتوقعها أحد"},
+  {w:17,c:"#E8261A",n:"الذروة",d:"أقوى معلومة في الأخير، بلا «في الختام»"},
+  {w:4,c:"#141414",n:"النهاية",d:"آخر ٢٠ ث: شاشة نهاية لفيديو محدد"}
+ ];
+ document.getElementById('bar').innerHTML=seg.map(s=>`<div style="width:${s.w}%;background:${s.c};color:${s.c==='#FFD23F'?'#141414':'#fff'}" title="${esc(s.d)}">${s.w>=10?esc(s.n):''}</div>`).join('');
+ document.getElementById('leg').innerHTML=seg.filter(s=>s.d).map(s=>`<div><i style="background:${s.c}"></i><b style="display:inline">${esc(s.n||'خطّاف متجدد')}</b> · ${esc(s.d)}</div>`).join('');
+
+ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const id=b.dataset.copy,m=document.getElementById('msg-'+id);
+  try{await navigator.clipboard.writeText(document.getElementById(id).textContent);m.textContent='تم النسخ'}catch(e){m.textContent='حدّد النص وانسخه يدوياً'}
+ }));
+}
+</script>
+</body>
+</html>
