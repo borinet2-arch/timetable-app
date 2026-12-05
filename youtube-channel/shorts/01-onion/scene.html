@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@700&display=block" rel="stylesheet">
+<style>
+/* شورت ١ — لماذا يُبكينا البصل؟ 1080×1920، يُرسم إطاراً إطاراً عبر render(t) */
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#E8261A}
+#stage{position:absolute;inset:0}
+.cap{position:absolute;left:120px;right:120px;top:330px;text-align:center;font:700 82px/1.3 'IBM Plex Sans Arabic',sans-serif;color:#fff;text-shadow:0 6px 0 #9e1209,0 0 30px #0005;opacity:0}
+.cap b{color:#FFD23F;font-weight:700}
+.sub{position:absolute;left:120px;right:120px;top:640px;text-align:center;font:700 46px/1.3 'IBM Plex Sans Arabic',sans-serif;color:#141414;opacity:0}
+.sub span{background:#FFD23F;border-radius:18px;padding:8px 26px;display:inline-block}
+.brand{position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font:400 54px/1 Lalezar,serif;color:#fff}
+.brand img{width:70px;height:70px;border-radius:50%;box-shadow:0 0 0 4px #fff}
+.tip{position:absolute;width:380px;height:440px;top:870px;background:#fff;border-radius:40px;box-shadow:0 14px 0 #9e1209;text-align:center;font:700 50px/1.25 'IBM Plex Sans Arabic',sans-serif;color:#141414;opacity:0;padding-top:285px;box-sizing:border-box}
+.tip svg{position:absolute;top:40px;left:90px}
+#tip1{right:130px}#tip2{left:130px}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+ <defs>
+  <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#FF5A3C"/><stop offset="1" stop-color="#C9180E"/></radialGradient>
+  <path id="sp" d="M0 -40 C5 -8 8 -5 40 0 C8 5 5 8 0 40 C-5 8 -8 5 -40 0 C-8 -5 -5 -8 0 -40Z"/>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6CB86"/><stop offset="1" stop-color="#C98A3A"/></linearGradient>
+  <clipPath id="half"><circle r="250"/></clipPath>
+  <clipPath id="almond"><path d="M-330 0 Q0 -300 330 0 Q0 300 -330 0Z"/></clipPath>
+ </defs>
+ <rect width="1080" height="1920" fill="url(#bg)"/>
+ <g id="sparks" fill="#fff"></g>
+
+ <!-- بصلة كاملة -->
+ <g id="onion">
+  <ellipse cx="0" cy="300" rx="210" ry="34" fill="#9e1209" opacity=".5"/>
+  <path d="M0 -300 C30 -230 250 -150 250 40 C250 210 130 280 0 280 C-130 280 -250 210 -250 40 C-250 -150 -30 -230 0 -300Z" fill="url(#skin)"/>
+  <g fill="none" stroke="#B87A2E" stroke-width="7" stroke-linecap="round" opacity=".7">
+   <path d="M0 -280 C-90 -180 -150 -40 -110 260"/><path d="M0 -280 C90 -180 150 -40 110 260"/>
+   <path d="M0 -280 C-30 -150 -40 40 -20 278"/><path d="M0 -280 C40 -150 50 60 30 276"/>
+  </g>
+  <path d="M-150 -120 C-190 -40 -190 60 -160 130" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M0 -300 C-8 -340 -2 -370 14 -400" stroke="#8C5A1E" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <g stroke="#7a4f1b" stroke-width="6" stroke-linecap="round"><line x1="-30" y1="278" x2="-44" y2="320"/><line x1="0" y1="280" x2="0" y2="326"/><line x1="30" y1="278" x2="44" y2="320"/></g>
+  <g id="face" opacity="0">
+   <circle cx="-70" cy="20" r="18" fill="#141414"/><circle cx="70" cy="20" r="18" fill="#141414"/>
+   <path d="M-70 90 Q0 150 70 90" stroke="#141414" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <circle cx="-120" cy="80" r="22" fill="#FF7A6B" opacity=".6"/><circle cx="120" cy="80" r="22" fill="#FF7A6B" opacity=".6"/>
+  </g>
+ </g>
+
+ <!-- مقطع عرضي للبصلة -->
+ <g id="cross">
+  <circle r="262" fill="#B87A2E"/>
+  <g id="rings"></g>
+  <g id="cells" clip-path="url(#half)"></g>
+  <g id="mix"></g>
+ </g>
+
+ <!-- السكين -->
+ <g id="knife">
+  <path d="M-30 -520 L30 -520 L30 120 Q0 190 -30 120Z" fill="#E9EEF2" stroke="#9AA6B0" stroke-width="6"/>
+  <rect x="-40" y="-760" width="80" height="250" rx="24" fill="#141414"/>
+ </g>
+
+ <!-- الغاز -->
+ <g id="gas" fill="none" stroke="#FFF4C2" stroke-width="22" stroke-linecap="round"></g>
+
+ <!-- العين -->
+ <g id="eye">
+  <path d="M-330 0 Q0 -300 330 0 Q0 300 -330 0Z" fill="#9e1209" opacity=".35" transform="translate(0 20)"/>
+  <path d="M-330 0 Q0 -300 330 0 Q0 300 -330 0Z" fill="#fff"/>
+  <g id="veins" stroke="#E8261A" stroke-width="7" fill="none" stroke-linecap="round" opacity="0">
+   <path d="M-300 6 C-250 -10 -220 30 -190 10"/><path d="M-290 30 C-240 50 -230 20 -200 40"/>
+   <path d="M300 6 C250 -14 225 26 192 8"/><path d="M290 34 C246 56 232 24 200 42"/>
+  </g>
+  <circle r="150" fill="#141414"/>
+  <circle cx="58" cy="-58" r="28" fill="#fff"/>
+  <g clip-path="url(#almond)"><path id="lid" d="" fill="#E8261A" stroke="#B3160C" stroke-width="10"/></g>
+  <g id="tears" fill="#7FD3FF" stroke="#fff" stroke-width="6"></g>
+ </g>
+
+ <!-- شارة اليابان -->
+ <g id="japan">
+  <circle r="120" fill="#fff" stroke="#141414" stroke-width="8"/><circle r="52" fill="#E8261A"/>
+ </g>
+</svg>
+<div class="brand"><img src="../../brand/logo-800.png" alt=""><span>دهشة</span></div>
+<div class="cap" id="c"></div>
+<div class="sub" id="s"></div>
+<div class="tip" id="tip1"><svg width="200" height="240" viewBox="0 0 200 240"><rect x="20" y="0" width="160" height="240" rx="22" fill="#E9EEF2" stroke="#141414" stroke-width="8"/><line x1="20" y1="90" x2="180" y2="90" stroke="#141414" stroke-width="8"/><rect x="146" y="30" width="12" height="40" rx="6" fill="#141414"/><rect x="146" y="120" width="12" height="60" rx="6" fill="#141414"/><g stroke="#3BA7E0" stroke-width="8" stroke-linecap="round"><line x1="80" y1="130" x2="80" y2="210"/><line x1="45" y1="150" x2="115" y2="190"/><line x1="45" y1="190" x2="115" y2="150"/></g></svg>الثلاجة<br>نص ساعة</div>
+<div class="tip" id="tip2"><svg width="200" height="240" viewBox="0 0 200 240"><g transform="rotate(-35 100 120)"><path d="M85 10 L115 10 L115 150 L85 150 Q70 60 85 10Z" fill="#E9EEF2" stroke="#141414" stroke-width="8"/><rect x="80" y="150" width="40" height="90" rx="14" fill="#141414"/></g><path d="M150 40 l10 -24 l10 24 l24 10 l-24 10 l-10 24 l-10 -24 l-24 -10Z" fill="#FFD23F"/></svg>سكين<br>حادة</div>
+</div>
+<script>
+const T=36;
+const C=[
+ [0,1.6,"البصل ما يبكّيك<br>لأنه حزين…"],
+ [1.6,3.6,"هو يرشّ عيونك<br><b>بغاز!</b>"],
+ [3.6,6.6,"أول ما تقطعه…<br><b>تنكسر خلاياه</b>"],
+ [6.6,10.4,"وتختلط مادتين<br>كانت <b>مفصولة</b>"],
+ [10.4,15.6,"والنتيجة: <b>غاز</b><br>يطير مباشرة لعيونك"],
+ [15.6,20.6,"عيونك تحسّ فيه<br>كمادة <b>مهيّجة</b>…"],
+ [20.6,24,"فتفرز <b>دموع</b><br>عشان تغسله"],
+ [24,28.6,"والأغرب؟ في اليابان<br>طوّروا <b>بصلة ما تبكّي!</b>"],
+ [28.6,33.4,"والحل حتى ذاك الحين:"],
+ [33.4,36,"وتذكّر: البصل ما يبكّيك<br>لأنه حزين…"]
+];
+const S=[[10.9,15.6,"اسمه: بروبانثيال إس أوكسيد"],[24.6,28.6,"اسمها «سمايل بول» ٢٠١٥"]];
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const win=(t,a,b,f=.25)=>cl(Math.min((t-a)/f,(b-t)/f));
+let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+// شرارات الخلفية
+{let o='';for(let i=0;i<34;i++){const x=rnd()*1080,y=rnd()*1920;o+=`<use href="#sp" data-x="${x}" data-y="${y}" data-k="${.3+rnd()*.8}" data-p="${rnd()*6}" opacity="${(.06+rnd()*.12).toFixed(2)}"/>`}$('sparks').innerHTML=o}
+// حلقات المقطع العرضي
+{let o='';for(let r=240;r>10;r-=34)o+=`<circle r="${r}" fill="${(r/34|0)%2?'#FBEBD0':'#EFD3A0'}" stroke="#D9B577" stroke-width="4"/>`;$('rings').innerHTML=o}
+// خلايا
+const cells=[];{let o='';for(let y=-250;y<=250;y+=44)for(let x=-250;x<=250;x+=50){const xx=x+((y/44|0)%2?25:0);if(xx*xx+y*y>240*240)continue;cells.push([xx,y,rnd()]);o+=`<path d="M0 -20 L18 -10 L18 10 L0 20 L-18 10 L-18 -10Z" fill="none" stroke="#C99B55" stroke-width="3"/>`}$('cells').innerHTML=o}
+// جزيئات الخلط
+const P=[];{let o='';for(let i=0;i<36;i++){const side=i%2;P.push([side,rnd()*2*Math.PI,60+rnd()*150,rnd()]);o+=`<circle r="${side?16:13}" fill="${side?'#FFD23F':'#fff'}" stroke="#141414" stroke-width="4"/>`}$('mix').innerHTML=o}
+// خيوط الغاز
+{let o='';for(let i=0;i<7;i++)o+=`<path d="M0 0 C 40 -60 -40 -120 0 -180 C 40 -240 -40 -300 0 -360"/>`;$('gas').innerHTML=o}
+{let o='';for(let i=0;i<6;i++)o+=`<path d="M0 -34 C 20 -6 28 10 28 22 A28 28 0 0 1 -28 22 C-28 10 -20 -6 0 -34Z"/>`;$('tears').innerHTML=o}
+
+function cap(t){
+ const c=C.find(x=>t>=x[0]&&t<x[1])||C[C.length-1];const e=$('c');
+ if(e.dataset.k!==String(c[0])){e.innerHTML=c[2];e.dataset.k=c[0]}
+ const p=t-c[0];e.style.opacity=cl(p/.12)*cl((c[1]-t)/.08+ (c[1]>=T?1:0));
+ e.style.transform=`scale(${.85+.15*back(p/.3)})`;
+ const sb=S.find(x=>t>=x[0]&&t<x[1]);const se=$('s');
+ if(sb){if(se.dataset.k!==String(sb[0])){se.innerHTML=`<span>${sb[2]}</span>`;se.dataset.k=sb[0]}se.style.opacity=win(t,sb[0],sb[1],.2);se.style.transform=`translateY(${20*(1-ease((t-sb[0])/.3))}px)`}else se.style.opacity=0;
+}
+function render(t){
+ cap(t);
+ document.querySelectorAll('#sparks use').forEach(u=>{const y=(+u.dataset.y- t*18+1920)%1920;u.setAttribute('transform',`translate(${u.dataset.x} ${y}) rotate(${t*20+ +u.dataset.p*60}) scale(${u.dataset.k})`)});
+ // بصلة كاملة: البداية والنهاية (للحلقة)
+ const oA=Math.max(win(t,-1,3.75,.2),win(t,33.3,37,.2)), oF=win(t,24,28.75,.25);
+ const on=Math.max(oA,oF), bob=Math.sin(t*3)*8;
+ const oy=oF>0?1180:1150;
+ $('onion').setAttribute('transform',`translate(540 ${oy+bob}) scale(${(oF>0?.95:1.05)*(.9+.1*back(Math.min(t/.4,(t-33.3)/.4>0?(t-33.3)/.4:9)))})`);
+ $('onion').setAttribute('opacity',on);
+ $('face').setAttribute('opacity',oF);
+ // السكين
+ const kn=win(t,3.5,5.2,.15),kp=ease((t-3.6)/.9);
+ $('knife').setAttribute('transform',`translate(${1500-kp*1350} 1150) rotate(90) scale(.75)`);$('knife').setAttribute('opacity',kn);
+ // المقطع العرضي
+ const cr=win(t,3.9,15.6,.3);
+ const cy=t<10.4?1150:1150+ease((t-10.4)/.8)*280, cs=t<10.4?1:1-.35*ease((t-10.4)/.8);
+ $('cross').setAttribute('transform',`translate(540 ${cy}) scale(${cs*(.85+.15*back((t-3.9)/.4))})`);$('cross').setAttribute('opacity',cr);
+ // تكسّر الخلايا
+ const cellEls=$('cells').children;
+ cells.forEach((c,i)=>{const br=ease((t-4.6-c[2]*1.6)/.4);const e=cellEls[i];
+  e.setAttribute('transform',`translate(${c[0]*(1+br*.08)} ${c[1]*(1+br*.08)}) rotate(${br*30*(c[2]-.5)}) scale(${1-br*.3})`);
+  e.setAttribute('stroke',br>.5?'#E8261A':'#C99B55');e.setAttribute('opacity',t<10.4?1:0)});
+ // الخلط
+ const mixEls=$('mix').children,mp=ease((t-6.9)/2.6);
+ P.forEach((p,i)=>{const e=mixEls[i];const sx=p[0]?150:-150;
+  const a=p[1]+t*(p[0]?1.4:-1.4),r=p[2]*(1-mp)*.55+40*mp*p[3];
+  const x=sx*(1-mp)+Math.cos(a)*r*(.5+.5*mp)+(p[0]?-1:1)*0, y=Math.sin(a)*r*(1-mp*.3);
+  e.setAttribute('transform',`translate(${x} ${y})`);e.setAttribute('opacity',win(t,6.7,10.6,.2))});
+ // الغاز يطير للعين
+ const g=win(t,1.7,3.6,.2)*.8+win(t,10.6,16.2,.3);
+ const gEl=$('gas');gEl.setAttribute('opacity',cl(g));
+ [...gEl.children].forEach((p,i)=>{const ph=((t*.9+i/7)%1);const base=t<5?1150-260:1340;
+  const x=540+(i-3)*55+Math.sin(t*2+i)*20, y=base-ph*(t<5?300:420);
+  p.setAttribute('transform',`translate(${x} ${y}) scale(${.55+.25*Math.sin(i)})`);p.setAttribute('opacity',(1-ph)*cl(ph*4))});
+ // العين
+ const ey=win(t,10.4,24.2,.3);
+ const eyY=t<15.6?820:820+ease((t-15.6)/.6)*300, esc=t<15.6?.75:.75+.25*ease((t-15.6)/.6);
+ $('eye').setAttribute('transform',`translate(540 ${eyY}) scale(${esc*(.8+.2*back((t-10.4)/.4))})`);$('eye').setAttribute('opacity',ey);
+ $('veins').setAttribute('opacity',cl((t-15.9)/.6));
+ // رمش العين من التهيّج
+ const blink=t>16&&t<24?Math.max(0,Math.sin(t*9))**8:0;
+ const ly=-300+blink*560+(t>20.6?60:0);$('lid').setAttribute('d',`M-340 -10 Q0 ${ly} 340 -10 L340 -340 L-340 -340Z`);
+ const tEl=$('tears').children;[...tEl].forEach((d,i)=>{const ph=((t-20.6)*.8+i/6)%1;const on=t>20.6&&t<24.2;
+  const side=i%2?1:-1;d.setAttribute('transform',`translate(${side*(210+i*6)} ${70+ph*520}) scale(${on?1.2:0})`);d.setAttribute('opacity',on?1-ph*.6:0)});
+ // شارة اليابان
+ const jp=win(t,24.4,28.6,.25);$('japan').setAttribute('transform',`translate(820 ${880}) scale(${back((t-24.4)/.4)})`);$('japan').setAttribute('opacity',jp);
+ // النصائح
+ [['tip1',28.9],['tip2',29.4]].forEach(([id,a])=>{const e=$(id);e.style.opacity=win(t,a,33.4,.2);e.style.transform=`translateY(${60*(1-ease((t-a)/.4))}px) scale(${.8+.2*back((t-a)/.35)})`});
+}
+window.render=render;render(0);
+</script>
+</body>
+</html>
