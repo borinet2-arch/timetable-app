@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&family=Lalezar&display=block" rel="stylesheet">
+<style>
+/* شورت ٢ — يوم على الزهرة أطول من سنته. أسلوب سينمائي: صور ناسا حقيقية على أسود،
+   سطر أبيض + سطر ذهبي في الأعلى، أرقام ضخمة، شعار صغير، شريط تقدم. 1080×1920 */
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+.L{position:absolute;inset:0;overflow:hidden;opacity:0}
+.L img{position:absolute;left:50%;top:50%;transform-origin:center}
+#stars{position:absolute;inset:0}
+.shade{position:absolute;inset:0;background:linear-gradient(#000e 0,#000a 18%,#0000 36%,#0000 62%,#000d 100%);pointer-events:none}
+.cap{position:absolute;left:90px;right:90px;top:250px;text-align:center;font-family:Tajawal,sans-serif;font-weight:800;line-height:1.18;opacity:0;text-shadow:0 4px 18px #000c}
+.cap .a{display:block;color:#fff;font-size:70px}
+.cap .b{display:block;color:#FFD23F;font-size:76px}
+.num{position:absolute;left:60px;right:60px;top:1140px;text-align:center;font-family:Tajawal,sans-serif;font-weight:800;opacity:0;text-shadow:0 6px 30px #000}
+.num .n{display:block;direction:ltr;font-size:250px;line-height:1;color:#FFD23F;letter-spacing:-4px}
+.num .u{display:block;font-size:62px;color:#fff;margin-top:6px}
+.brand{position:absolute;top:120px;left:0;right:0;display:flex;justify-content:center}
+.brand img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 6px 20px #000a}
+.handle{position:absolute;bottom:250px;left:0;right:0;text-align:center;font:500 34px Tajawal,sans-serif;color:#fffc;direction:ltr}
+.bar{position:absolute;left:0;bottom:0;height:12px;background:#FFD23F;width:0}
+.credit{position:absolute;bottom:300px;left:0;right:0;text-align:center;font:500 26px Tajawal,sans-serif;color:#fff8}
+#ring{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<canvas id="stars" width="1080" height="1920"></canvas>
+<div class="L" id="s1"><img src="img/venus.jpg" width="1250"></div>
+<div class="L" id="s2"><img src="img/venus-radar.jpg" width="1150" style="border-radius:50%"></div>
+<div class="L" id="s3"><img src="img/sun-transit.jpg" width="1900"></div>
+<div class="L" id="s4"><img src="img/venus.jpg" width="2600"></div>
+<div class="L" id="s5"><img src="img/venus-radar.jpg" width="900" style="border-radius:50%"></div>
+<div class="L" id="s6"><img src="img/gula-mons.jpg" width="3000"></div>
+<div class="L" id="s7"><img src="img/surface.jpg" width="3600"></div>
+<div class="L" id="s8"><img src="img/venus.jpg" width="1250"></div>
+<svg id="ring" width="1080" height="1920" viewBox="0 0 1080 1920">
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#FFD23F"/></marker></defs>
+ <circle id="orb" cx="540" cy="960" r="640" fill="none" stroke="#FFD23F" stroke-width="10" stroke-linecap="round" opacity="0"/>
+ <path id="arrow" d="" fill="none" stroke="#FFD23F" stroke-width="14" stroke-linecap="round" marker-end="url(#ah)" opacity="0"/>
+</svg>
+<div class="shade"></div>
+<div class="brand"><img src="../../brand/logo-800.png" alt=""></div>
+<div class="cap" id="cap"><span class="a"></span><span class="b"></span></div>
+<div class="num" id="num"><span class="n"></span><span class="u"></span></div>
+<div class="credit" id="credit">صور: NASA / JPL / SDO</div>
+<div class="handle">@dahsha</div>
+<div class="bar" id="bar"></div>
+<script>
+const T=37.5;
+// [بداية، نهاية، سطر أبيض، سطر ذهبي، رقم، وحدة]
+const SEG=[
+ [0,3.2,"على كوكب واحد فقط","اليوم أطول من السنة","",""],
+ [3.2,8.4,"ليدور حول نفسه","تحتاج الزهرة","243","يوماً"],
+ [8.4,12.6,"لكنه يدور حول الشمس","في وقت أقل","225","يوماً فقط"],
+ [12.6,16.8,"لو عشت هناك","يأتي عيد ميلادك<br>قبل نهاية يومك!","",""],
+ [16.8,21.6,"يدور بالعكس!","الشمس تشرق من الغرب","",""],
+ [21.6,26.4,"حرارة سطحه","تذيب الرصاص","465°","درجة مئوية"],
+ [26.4,33.4,"هبطت عليه «فينيرا 13»","وصمدت","127","دقيقة فقط"],
+ [33.4,37.5,"هل تتخيّل كوكباً","يومه أطول من سنته؟","",""]
+];
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+const out=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const X=.4; // مدة التلاشي بين المشاهد
+// نجوم
+{const c=$('stars').getContext('2d');let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#000';c.fillRect(0,0,1080,1920);
+ for(let i=0;i<700;i++){const a=r()**3;c.fillStyle=`rgba(255,${235+r()*20|0},${210+r()*45|0},${.15+a*.85})`;c.beginPath();c.arc(r()*1080,r()*1920,.4+a*2.2,0,7);c.fill()}}
+// حركة كل مشهد: [مقياس من، إلى، إزاحة x من، إلى، y من، إلى، دوران من، إلى]
+const MOV={
+ s1:[1.0,1.14,0,0,0,-20,0,3],
+ s2:[.92,1.0,0,0,0,0,0,40],
+ s3:[1.0,2.3,0,0.31,0,0.33,0,0],
+ s4:[1.0,1.12,-120,120,40,-40,0,0],
+ s5:[1.0,1.06,0,0,0,0,0,-55],
+ s6:[1.0,1.18,80,-120,-60,-30,0,0],
+ s7:[1.0,1.1,-380,380,40,0,0,0],
+ s8:[1.16,1.0,0,0,-20,0,3,0]
+};
+function layer(i,t){
+ const id='s'+(i+1),[a,b]=SEG[i],el=$(id),img=el.firstElementChild;
+ const op=cl(Math.min((t-a+X/2)/X,(b-t+X/2)/X));
+ const first=i===0,last=i===SEG.length-1;
+ el.style.opacity=first&&t<a+X?1:last&&t>b-X?1:op;
+ const p=ease((t-a)/(b-a)),m=MOV[id];
+ const k=m[0]+(m[1]-m[0])*p,r=m[6]+(m[7]-m[6])*p;
+ let dx=m[2]+(m[3]-m[2])*p,dy=m[4]+(m[5]-m[4])*p;
+ if(id==='s3'){const w=img.width,h=img.height;dx=(m[2]+(m[3]-m[2])*p)*w*k;dy=(m[4]+(m[5]-m[4])*p)*h*k}
+ img.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${k}) rotate(${r}deg)`;
+ if(id==='s6')img.style.filter=`sepia(.35) saturate(1.6) hue-rotate(-12deg) brightness(${1+.08*Math.sin(t*9)})`;
+}
+function render(t){
+ SEG.forEach((_,i)=>layer(i,t));
+ const i=SEG.findIndex(s=>t>=s[0]&&t<s[1]),s=SEG[i<0?SEG.length-1:i],cap=$('cap'),num=$('num');
+ if(cap.dataset.k!=s[0]){cap.children[0].textContent=s[2];cap.children[1].innerHTML=s[3].split('<br>').map(x=>x.replace(/[&<>]/g,'')).join('<br>');num.children[0].textContent=s[4];num.children[1].textContent=s[5];cap.dataset.k=s[0]}
+ const p=t-s[0],end=s[1]>=T?9:(s[1]-t);
+ cap.style.opacity=cl(p/.18)*cl(end/.15);
+ cap.style.transform=`translateY(${30*(1-out(p/.35))}px)`;
+ cap.children[1].style.opacity=cl((p-.35)/.2);
+ const hasN=!!s[4];num.style.opacity=hasN?cl((p-.5)/.15)*cl(end/.15):0;
+ if(hasN){const q=(p-.5)/.45;num.style.transform=`scale(${.6+.4*back(q)})`;
+  const target=parseInt(s[4]);if(target){const v=Math.round(target*out(cl((p-.5)/.9)));num.children[0].textContent=v+(s[4].includes('°')?'°':'')}}
+ // حلقة الدوران (مشهد ٢) وسهم الاتجاه المعاكس (مشهد ٥)
+ const orb=$('orb');const r2=t>=3.2&&t<8.4;
+ orb.setAttribute('opacity',r2?cl((t-3.6)/.3)*cl((8.4-t)/.3):0);
+ const L=2*Math.PI*640;orb.setAttribute('stroke-dasharray',L);orb.setAttribute('stroke-dashoffset',L*(1-out((t-3.6)/4.4)));
+ orb.setAttribute('transform','rotate(-90 540 960)');
+ const ar=$('arrow');const r5=t>=16.8&&t<21.6;
+ if(r5){const q=out((t-17.2)/1.4),a0=150,a1=a0-120*q;const R=520,P=d=>[540+R*Math.cos(d*Math.PI/180),960+R*Math.sin(d*Math.PI/180)];
+  const[x0,y0]=P(a0),[x1,y1]=P(a1);ar.setAttribute('d',`M${x0} ${y0} A${R} ${R} 0 0 0 ${x1} ${y1}`);ar.setAttribute('opacity',cl((t-17.2)/.2)*cl((21.6-t)/.3))}else ar.setAttribute('opacity',0);
+ $('credit').style.opacity=.9;
+ $('bar').style.width=(t/T*100)+'%';
+}
+window.render=render;
+</script>
+</body>
+</html>
