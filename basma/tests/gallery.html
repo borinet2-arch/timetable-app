@@ -1,0 +1,23 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8">
+<!-- صفحة اختبار: تعرض كل الأنماط المرئية على صفحة نصية -->
+<style>body{margin:0;background:#ddd;font-family:sans-serif}.g{display:flex;flex-wrap:wrap;gap:8px;padding:8px}figure{margin:0;background:#fff}figcaption{font:bold 13px sans-serif;padding:4px;text-align:center}canvas{display:block;width:300px;height:400px}</style>
+<script src="../vendor/qrcode.min.js"></script>
+<script src="../src/core.js"></script><script src="../src/visible.js"></script>
+</head><body><div class="g" id="g"></div>
+<script>
+const vars = { name: "محمد العتيبي", email: "m@example.com", id: "A3F9-12C7", idNum: 0xA3F912C7, token: Basma.core.searchToken("K", 0xA3F912C7), date: "2026-12-08", owner: "دار النشر", title: "كتابي" };
+window.render = function () {
+  const g = document.getElementById("g");
+  for (const [type, T] of Object.entries(Basma.visible.TYPES)) {
+    if (T.group === "hidden" && type !== "yellow") continue;
+    const c = document.createElement("canvas"); c.width = 600; c.height = 800;
+    const x = c.getContext("2d");
+    x.fillStyle = "#fbfaf6"; x.fillRect(0, 0, 600, 800);
+    x.fillStyle = "#222"; x.font = "16px serif"; x.direction = "rtl";
+    for (let y = 90; y < 760; y += 26) x.fillText("هذا نص تجريبي يمثل صفحة من كتاب محمي بحقوق الطبع والنشر.", 560, y);
+    Basma.visible.drawLayer(x, 600, 800, { type, opts: type === "yellow" ? { opacity: 1, size: 14 } : {} }, vars, "K", {}, 0, 0);
+    const f = document.createElement("figure"); f.appendChild(c);
+    const cap = document.createElement("figcaption"); cap.textContent = T.icon + " " + T.name; f.appendChild(cap); g.appendChild(f);
+  }
+};
+</script></body></html>
