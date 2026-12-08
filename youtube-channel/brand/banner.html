@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@500;700&display=block" rel="stylesheet">
+<style>
+/* بانر يوتيوب 2560×1440 — المنطقة الآمنة 1546×423 في الوسط (تظهر على كل الأجهزة) */
+html,body{margin:0;width:2560px;height:1440px;overflow:hidden}
+body{background:#E8261A;position:relative;font-family:'IBM Plex Sans Arabic',sans-serif;color:#fff}
+.bg{position:absolute;inset:0}
+.safe{position:absolute;left:537px;top:508px;width:1486px;height:423px;display:flex;align-items:center;justify-content:space-between;gap:50px}
+.brand{display:flex;align-items:center;gap:44px}
+.brand img{width:270px;height:270px;border-radius:50%;box-shadow:0 0 0 10px #fff}
+.name{font-family:'Lalezar',serif;font-size:210px;line-height:.9;margin:0;letter-spacing:0}
+.tag{font-size:50px;white-space:nowrap;font-weight:700;margin:18px 0 0;color:#fff}
+.when{background:#141414;border-radius:28px;padding:34px 46px;text-align:center;flex:none}
+.when b{display:block;font-size:44px;color:#FFD23F;margin-bottom:6px}
+.when span{display:block;font-size:52px;font-weight:700}
+.when small{display:block;font-size:34px;font-weight:500;color:#e8e3dd;margin-top:6px}
+#guide{position:absolute;left:507px;top:508px;width:1546px;height:423px;outline:4px dashed #0f0;display:none}
+body.g #guide{display:block}
+</style>
+</head>
+<body>
+<svg class="bg" viewBox="0 0 2560 1440" width="2560" height="1440">
+  <defs>
+    <path id="sp" d="M0 -40 C5 -8 8 -5 40 0 C8 5 5 8 0 40 C-5 8 -8 5 -40 0 C-8 -5 -5 -8 0 -40Z"/>
+    <radialGradient id="r" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#FF5A3C"/><stop offset="1" stop-color="#D81F14"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#r)"/>
+  <g id="dots" fill="#FFFFFF"></g>
+</svg>
+<div class="safe">
+  <div class="brand">
+    <img src="logo.svg" alt="">
+    <div>
+      <h1 class="name">دهشة</h1>
+      <p class="tag">معلومة واحدة تغيّر نظرتك للعالم</p>
+    </div>
+  </div>
+  <div class="when">
+    <b>شورت جديد</b>
+    <span>كل يوم</span>
+    <small>٥ مساءً بتوقيت مكة</small>
+  </div>
+</div>
+<div id="guide"></div>
+<script>
+{
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const g=document.getElementById('dots');let out='';
+  for(let i=0;i<70;i++){
+    const x=rnd()*2560,y=rnd()*1440;
+    if(x>420&&x<2140&&y>440&&y<1000)continue;
+    const k=.35+rnd()*1.1,o=.07+rnd()*.16,a=rnd()*45;
+    out+=`<use href="#sp" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a.toFixed(0)}) scale(${k.toFixed(2)})" opacity="${o.toFixed(2)}"/>`;
+  }
+  g.innerHTML=out;
+  if(location.hash==='#guide')document.body.classList.add('g');
+}
+</script>
+</body>
+</html>
