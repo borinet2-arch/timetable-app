@@ -643,6 +643,15 @@
     download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), "basma-backup-" + new Date().toISOString().slice(0, 10) + ".json");
     toast("💾 احفظ الملف في مكان آمن (فيه مفتاحك السري)", 4000);
   }
+  // ملف «مراقِب بصمة»: المفاتيح ومعرفات النسخ ورموزها فقط (بدون بيانات المستلمين)
+  async function exportMonitor() {
+    const st = await ST.settings(), issues = await ST.all("issues"), works = await ST.all("works");
+    const data = { app: "basma-monitor", v: 1, keys: [st.key].concat(st.extraKeys || []),
+      issues: issues.map(i => ({ id: i.id >>> 0, code: i.code, token: i.token, kind: i.kind, sha: i.outputSha256 || undefined })),
+      works: works.map(w => ({ wid: w.wid, title: w.title })) };
+    download(new Blob([JSON.stringify(data)], { type: "application/json" }), "basma-monitor.json");
+    toast("🛰️ ضع محتوى الملف في أسرار GitHub باسم BASMA_MONITOR (فيه مفتاحك السري)", 6000);
+  }
   async function importBackup(file) {
     try {
       const data = JSON.parse(await file.text());
@@ -722,6 +731,7 @@
     $$("#regTabs button").forEach(b => b.onclick = () => { regTab = b.dataset.r; $$("#regTabs button").forEach(x => x.classList.toggle("on", x === b)); renderRegistry(); });
     let rq; $("#regQ").oninput = () => { clearTimeout(rq); rq = setTimeout(renderRegistry, 200); };
     $("#exportBtn").onclick = exportBackup;
+    $("#monBtn").onclick = exportMonitor;
     $("#importBtn").onclick = () => $("#importFile").click();
     $("#importFile").onchange = () => { const f = $("#importFile").files[0]; if (f) importBackup(f); $("#importFile").value = ""; };
     // الإعدادات

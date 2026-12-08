@@ -371,7 +371,7 @@ input,select,textarea{background:rgba(255,255,255,.04)!important;border-color:va
 <!-- ======================= السجل ======================= -->
 <section class="page" id="p-registry">
  <div class="card">
-  <div class="row"><h2>📒 السجل</h2><button class="btn auto" id="exportBtn">💾 نسخة احتياطية</button><button class="btn auto" id="importBtn">📥 استعادة</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  <div class="row"><h2>📒 السجل</h2><button class="btn auto" id="exportBtn">💾 نسخة احتياطية</button><button class="btn auto" id="importBtn">📥 استعادة</button><button class="btn auto" id="monBtn" title="للمراقب التلقائي على GitHub: المفتاح ومعرفات النسخ فقط، بدون أسماء">🛰️ ملف المراقب</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
   <p class="muted" style="margin:4px 0 10px">السجل محفوظ في جهازك فقط. <b>خذ نسخة احتياطية</b> بعد كل إصدار — بدونها (وبدون مفتاحك السري) ما تقدر تعرف أصحاب النسخ في جهاز آخر.</p>
   <div class="subtabs" id="regTabs"><button data-r="issues" class="on">النسخ الصادرة</button><button data-r="recipients">المستلمون</button><button data-r="works">الأعمال</button><button data-r="detections">سجل الكشف</button></div>
   <input type="search" id="regQ" placeholder="بحث…" style="margin-bottom:8px">
@@ -3980,6 +3980,15 @@ ${img ? `<h3>صورة من الملف المفحوص</h3><img src="${img}">` : "
     download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), "basma-backup-" + new Date().toISOString().slice(0, 10) + ".json");
     toast("💾 احفظ الملف في مكان آمن (فيه مفتاحك السري)", 4000);
   }
+  // ملف «مراقِب بصمة»: المفاتيح ومعرفات النسخ ورموزها فقط (بدون بيانات المستلمين)
+  async function exportMonitor() {
+    const st = await ST.settings(), issues = await ST.all("issues"), works = await ST.all("works");
+    const data = { app: "basma-monitor", v: 1, keys: [st.key].concat(st.extraKeys || []),
+      issues: issues.map(i => ({ id: i.id >>> 0, code: i.code, token: i.token, kind: i.kind, sha: i.outputSha256 || undefined })),
+      works: works.map(w => ({ wid: w.wid, title: w.title })) };
+    download(new Blob([JSON.stringify(data)], { type: "application/json" }), "basma-monitor.json");
+    toast("🛰️ ضع محتوى الملف في أسرار GitHub باسم BASMA_MONITOR (فيه مفتاحك السري)", 6000);
+  }
   async function importBackup(file) {
     try {
       const data = JSON.parse(await file.text());
@@ -4059,6 +4068,7 @@ ${img ? `<h3>صورة من الملف المفحوص</h3><img src="${img}">` : "
     $$("#regTabs button").forEach(b => b.onclick = () => { regTab = b.dataset.r; $$("#regTabs button").forEach(x => x.classList.toggle("on", x === b)); renderRegistry(); });
     let rq; $("#regQ").oninput = () => { clearTimeout(rq); rq = setTimeout(renderRegistry, 200); };
     $("#exportBtn").onclick = exportBackup;
+    $("#monBtn").onclick = exportMonitor;
     $("#importBtn").onclick = () => $("#importFile").click();
     $("#importFile").onchange = () => { const f = $("#importFile").files[0]; if (f) importBackup(f); $("#importFile").value = ""; };
     // الإعدادات
