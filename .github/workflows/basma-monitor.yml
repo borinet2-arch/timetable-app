@@ -1,0 +1,43 @@
+# مراقِب بصمة: يبحث يوميًا عن النسخ المسرّبة ويفتح Issue عند العثور على نسخة.
+# الأسرار المطلوبة (Settings ← Secrets and variables ← Actions):
+#   BASMA_MONITOR      محتوى «ملف المراقب» من التطبيق (إجباري)
+#   BRAVE_API_KEY      للبحث في الويب (اختياري)
+#   GOOGLE_VISION_KEY  للبحث العكسي بالصور الموجودة في basma/monitor/refs (اختياري)
+name: Basma monitor
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: basma/monitor
+        run: npm install --no-audit --no-fund
+      - name: Run monitor
+        working-directory: basma/monitor
+        env:
+          BASMA_MONITOR: ${{ secrets.BASMA_MONITOR }}
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+          GOOGLE_VISION_KEY: ${{ secrets.GOOGLE_VISION_KEY }}
+        run: |
+          node monitor.mjs
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open issue on findings
+        working-directory: basma/monitor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(node -e "console.log(require('./report.json').findings.length)")
+          if [ "$n" -gt 0 ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "⚠️ بصمة: وُجدت $n نسخة مسرّبة" --body-file report.md
+          fi

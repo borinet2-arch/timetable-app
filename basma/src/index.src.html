@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07051a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بصمة">
+<meta name="description" content="بصمة: احمِ حقوقك ببصمات رقمية وعلامات مائية مرئية وخفية للصور وملفات PDF والفيديو، واكشف من سرّب نسختك.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<title>بصمة — حماية الحقوق بالبصمات الرقمية والعلامات المائية</title>
+<!--@CSS-->
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="rgba(255,255,255,.12)"/>
+      <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">
+        <path d="M20 44c-3-4-4-8-4-12 0-9 7-16 16-16s16 7 16 16"/><path d="M25 48c-2-4-3-9-3-14 0-6 4-10 10-10s10 4 10 10c0 3 0 5-1 8"/>
+        <path d="M31 50c-2-5-3-10-3-16 0-3 2-5 4-5s4 2 4 5c0 6-1 11-4 16"/><path d="M40 48c1-3 2-6 2-9"/></g>
+      <circle cx="47" cy="45" r="7" fill="#d7ae55"/><path d="M44 45l2 2 4-4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <div><b>بصمة</b><span>احمِ حقوقك ببصمات رقمية وعلامات مائية — واكشف من سرّب</span></div>
+  </div>
+  <button class="hbtn" id="installBtn" hidden>⬇️ تثبيت التطبيق</button>
+  <button class="hbtn" data-go="settings" title="الإعدادات">⚙️</button>
+</div></header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="protect" class="on"><i>🛡️</i>حماية</button>
+  <button data-tab="detect"><i>🔍</i>كشف</button>
+  <button data-tab="web"><i>🌐</i>الإنترنت</button>
+  <button data-tab="registry"><i>📒</i>السجل</button>
+  <button data-tab="settings"><i>⚙️</i>الإعدادات</button>
+</nav>
+
+<main class="wrap">
+<!-- ======================= حماية ======================= -->
+<section class="page on" id="p-protect">
+ <div class="grid2">
+  <div>
+   <div class="card">
+    <div class="step"><span class="n">1</span><h2>الملف المراد حمايته</h2></div>
+    <div class="drop" id="dropP"><div class="big">📄🖼️🎬</div><b>اسحب الملف هنا أو اضغط للاختيار</b><small>صورة (PNG، JPG، WebP…) أو كتاب PDF أو فيديو</small></div>
+    <input type="file" id="fileP" accept="image/*,application/pdf,video/*,.pdf" hidden>
+    <div id="fileInfoP" hidden>
+      <div class="filecard"><div class="th" id="thumbP"></div><div class="meta"><b id="fnameP"></b><small id="fmetaP"></small></div><button class="btn sm" id="changeFileP">تغيير</button></div>
+      <label class="f"><span>عنوان العمل (يظهر في السجل وفي البحث على الإنترنت)</span><input type="text" id="workTitle" placeholder="مثال: كتاب أسرار النجاح"></label>
+    </div>
+   </div>
+
+   <div class="card">
+    <div class="step"><span class="n">2</span><h2>لمن هذه النسخة؟</h2></div>
+    <p class="muted" style="margin:0 0 6px">كل مستلم يحصل على نسخة ببصمة فريدة؛ إذا تسربت تعرف مين سرّبها.</p>
+    <div class="chips" id="recipChips"></div>
+    <div class="row">
+      <button class="btn auto" id="pickRecip">📒 من السجل</button>
+      <button class="btn auto" id="addRecip">➕ مستلم جديد</button>
+      <button class="btn auto" id="addList">📋 قائمة أسماء</button>
+    </div>
+    <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="publicCopy" class="auto"> <span>نسخة عامة (بدون مستلم محدد) — بصمة باسمك أنت لإثبات الملكية</span></label>
+   </div>
+
+   <div class="card">
+    <div class="step"><span class="n">3</span><h2>الطبقات الثلاث</h2><span class="pill gold">حتى 3 طبقات</span></div>
+    <div class="presets" id="presets"></div>
+    <div id="layers"></div>
+   </div>
+
+   <div class="card">
+    <div class="step"><span class="n">4</span><h2>إعدادات الإخراج</h2></div>
+    <div id="outOpts"></div>
+   </div>
+  </div>
+
+  <div class="sticky">
+   <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2>👁️ المعاينة</h2><small class="auto muted" id="pvNote"></small></div>
+    <div class="pv" id="pv"><div class="empty">اختر ملفًا لتظهر المعاينة هنا</div><div class="pvbusy">⏳ جاري التحديث…</div></div>
+    <div class="pvbar">
+      <button class="btn sm" id="pvZoom">🔍 تكبير 100%</button>
+      <button class="btn sm" id="pvCompare">↔️ قبل/بعد</button>
+      <button class="btn sm" id="pvRefresh">🔄 تحديث</button>
+      <small class="muted">البصمة الخفية لا تُرى بالعين — هذا هو المقصود.</small>
+    </div>
+   </div>
+   <div class="card">
+    <button class="btn pri big" id="goBtn" disabled>🛡️ إنشاء النسخ المحمية</button>
+    <div id="progWrap" hidden><div class="progress"><i id="progBar"></i></div><small id="progText" class="muted"></small></div>
+    <div id="results" style="margin-top:10px"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= كشف ======================= -->
+<section class="page" id="p-detect">
+ <div class="grid2">
+  <div>
+   <div class="card">
+    <h2>🔍 افحص ملفًا مشتبهًا به</h2>
+    <p class="muted" style="margin-top:0">ارفع النسخة المسرّبة: الملف نفسه، أو لقطة شاشة، أو صورة مصورة بالجوال للشاشة، أو PDF، أو فيديو. يفحصها البرنامج بكل الطرق ويخبرك لمن صدرت.</p>
+    <div class="drop" id="dropD"><div class="big">🕵️</div><b>اسحب الملف هنا أو اضغط للاختيار</b><small>صورة • لقطة شاشة • تصوير جوال • PDF • فيديو</small></div>
+    <input type="file" id="fileD" accept="image/*,application/pdf,video/*,.pdf" hidden>
+    <input type="file" id="camD" accept="image/*" capture="environment" hidden>
+    <div class="row" style="margin-top:10px">
+      <button class="btn auto" id="camBtn">📷 صوّر الشاشة بالكاميرا</button>
+      <label class="row auto" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" id="useCorners" class="auto"> <span>تصحيح المنظور يدويًا (للصور المصورة)</span></label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label class="f"><span>صفحات PDF للتحليل</span><select id="detPages"><option>1</option><option>2</option><option selected>3</option><option>6</option><option>12</option></select></label>
+      <label class="f"><span>إطارات الفيديو</span><select id="detFrames"><option>8</option><option selected>16</option><option>24</option></select></label>
+    </div>
+    <div class="log" id="detLog" hidden></div>
+   </div>
+   <div class="card">
+    <h3>🔢 شايف رقم أو اسم في النسخة المسرّبة؟</h3>
+    <p class="muted" style="margin-top:0">اكتب أي رقم من «الأرقام العشوائية» أو جزءًا من المعرف أو الاسم الظاهر، ونطلع لك صاحب النسخة.</p>
+    <div class="row"><input type="search" id="fragQ" placeholder="مثال: 48213 أو A3F9"><button class="btn pri auto" id="fragBtn">بحث</button></div>
+    <div id="fragRes" style="margin-top:8px"></div>
+   </div>
+  </div>
+  <div>
+   <div id="detRes"><div class="card empty">النتيجة تظهر هنا بعد الفحص</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= الإنترنت ======================= -->
+<section class="page" id="p-web">
+ <div class="card">
+  <h2>🌐 ابحث عن نسخك في الإنترنت</h2>
+  <p class="muted" style="margin-top:0">كل نسخة PDF تحمل <b>رمز بحث مخفي</b> فريدًا يفهرسه قوقل. إذا رفعها أحد على موقع أو قناة، البحث بالرمز يكشف الصفحة <b>واسم صاحب النسخة</b> فورًا. وتقدر تبحث بالعنوان في مواقع التسريب الشائعة وتسوي تنبيهات تلقائية.</p>
+  <label class="f"><span>العمل</span><select id="webWork"></select></label>
+  <div id="webPlan"></div>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <h3>🖼️ بحث عكسي برابط صورة</h3>
+   <div class="row"><input type="url" id="imgUrl" placeholder="https://… رابط صورة منشورة" class="ltr"><button class="btn auto" id="imgUrlBtn">ابحث</button></div>
+   <div class="linkgrid" id="imgUrlLinks"></div>
+   <div class="hr"></div>
+   <h3>🔗 افحص ملفًا من رابط</h3>
+   <p class="muted" style="margin-top:0">بعض المواقع تسمح بالتحميل المباشر. إذا رفض الموقع، حمّل الملف بنفسك ثم افحصه في «كشف».</p>
+   <div class="row"><input type="url" id="fetchUrl" placeholder="https://… رابط ملف PDF أو صورة" class="ltr"><button class="btn auto" id="fetchBtn">افحص</button></div>
+   <small id="fetchMsg" class="muted"></small>
+  </div>
+  <div class="card">
+   <h3>📨 بلاغ حذف (DMCA)</h3>
+   <p class="muted" style="margin-top:0">لقيت نسختك منشورة؟ جهّز بلاغًا رسميًا بالدليل وأرسله للموقع.</p>
+   <label class="f"><span>عنوان العمل</span><input type="text" id="tdTitle"></label>
+   <label class="f"><span>الروابط المخالفة (سطر لكل رابط)</span><textarea id="tdUrls" class="ltr" placeholder="https://t.me/..."></textarea></label>
+   <div class="row"><label class="f"><span>معرف النسخة (من الكشف)</span><input type="text" id="tdCode" class="ltr"></label><label class="f"><span>اللغة</span><select id="tdLang"><option value="ar">العربية</option><option value="en">English</option></select></label></div>
+   <button class="btn pri" id="tdBtn">✍️ إنشاء البلاغ</button>
+   <textarea id="tdOut" style="min-height:220px;margin-top:10px" hidden></textarea>
+   <div class="row" id="tdActs" hidden style="margin-top:6px"><button class="btn auto" id="tdCopy">📋 نسخ</button><a class="btn auto" id="tdMail">✉️ بريد</a></div>
+   <div class="linkgrid" id="tdLinks"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= السجل ======================= -->
+<section class="page" id="p-registry">
+ <div class="card">
+  <div class="row"><h2>📒 السجل</h2><button class="btn auto" id="exportBtn">💾 نسخة احتياطية</button><button class="btn auto" id="importBtn">📥 استعادة</button><button class="btn auto" id="monBtn" title="للمراقب التلقائي على GitHub: المفتاح ومعرفات النسخ فقط، بدون أسماء">🛰️ ملف المراقب</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  <p class="muted" style="margin:4px 0 10px">السجل محفوظ في جهازك فقط. <b>خذ نسخة احتياطية</b> بعد كل إصدار — بدونها (وبدون مفتاحك السري) ما تقدر تعرف أصحاب النسخ في جهاز آخر.</p>
+  <div class="subtabs" id="regTabs"><button data-r="issues" class="on">النسخ الصادرة</button><button data-r="recipients">المستلمون</button><button data-r="works">الأعمال</button><button data-r="detections">سجل الكشف</button></div>
+  <input type="search" id="regQ" placeholder="بحث…" style="margin-bottom:8px">
+  <div id="regBody"></div>
+ </div>
+</section>
+
+<!-- ======================= الإعدادات ======================= -->
+<section class="page" id="p-settings">
+ <div class="grid2">
+  <div>
+   <div class="card">
+    <h2>👤 صاحب الحقوق</h2>
+    <label class="f"><span>الاسم أو اسم الجهة</span><input type="text" id="stOwner" placeholder="مثال: دار الفكر للنشر"></label>
+    <div class="row"><label class="f"><span>البريد</span><input type="email" id="stEmail" class="ltr"></label><label class="f"><span>الموقع</span><input type="url" id="stSite" class="ltr" placeholder="https://"></label></div>
+    <label class="f"><span>نص حقوق النشر (يوضع في بيانات الملف)</span><input type="text" id="stCopy" placeholder="© 2026 جميع الحقوق محفوظة"></label>
+    <button class="btn pri" id="stSave">💾 حفظ</button>
+   </div>
+   <div class="card">
+    <h2>🔑 مفتاحك السري</h2>
+    <p class="muted" style="margin-top:0">كل البصمات الخفية تُصنع بهذا المفتاح، ولا يقدر أحد يقرأها أو يزورها بدونه. احتفظ به في مكان آمن (موجود في النسخة الاحتياطية).</p>
+    <div class="keybox" id="keyBox">••••</div>
+    <div class="row" style="margin-top:8px"><button class="btn auto" id="keyShow">👁️ إظهار</button><button class="btn auto" id="keyCopy">📋 نسخ</button><button class="btn auto" id="keySet">✏️ استخدام مفتاح آخر</button></div>
+    <small class="muted" id="extraKeys"></small>
+   </div>
+   <div class="card">
+    <h2>📲 التطبيق</h2>
+    <p style="margin-top:0">بصمة يعمل <b>بدون إنترنت</b> وكل الملفات تُعالج داخل جهازك — لا شيء يُرفع لأي خادم.</p>
+    <div class="howto">
+      <div class="card tight"><b>آيفون (Safari)</b>زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».</div>
+      <div class="card tight"><b>أندرويد (Chrome)</b>القائمة ⋮ ← «تثبيت التطبيق».</div>
+      <div class="card tight"><b>الكمبيوتر</b>أيقونة التثبيت في شريط العنوان، أو احفظ الصفحة كملف HTML واحد يعمل بدون إنترنت.</div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn auto" id="dlHtml">⬇️ تحميل البرنامج كملف HTML واحد</button></div>
+   </div>
+  </div>
+  <div>
+   <div class="card">
+    <h2>📖 كيف يعمل بصمة؟</h2>
+    <div class="list" id="howList"></div>
+   </div>
+   <div class="card">
+    <h2>⚠️ منطقة الخطر</h2>
+    <button class="btn danger" id="wipeBtn">🗑️ مسح كل البيانات من هذا الجهاز</button>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<!-- نوافذ -->
+<div class="modal" id="mRecip"><div class="box">
+  <div class="mh"><h2>📒 اختر المستلمين</h2><button class="x" data-close>✕</button></div>
+  <input type="search" id="mRecipQ" placeholder="بحث بالاسم أو البريد…">
+  <div class="list" id="mRecipList" style="margin-top:8px;max-height:52vh;overflow:auto"></div>
+  <div class="row" style="margin-top:10px"><button class="btn auto" id="mRecipAll">تحديد الكل</button><button class="btn pri" id="mRecipOk">تم</button></div>
+</div></div>
+
+<div class="modal" id="mAdd"><div class="box">
+  <div class="mh"><h2>➕ مستلم جديد</h2><button class="x" data-close>✕</button></div>
+  <label class="f"><span>الاسم *</span><input type="text" id="aName"></label>
+  <div class="row"><label class="f"><span>البريد</span><input type="email" id="aEmail" class="ltr"></label><label class="f"><span>الجوال</span><input type="tel" id="aPhone" class="ltr"></label></div>
+  <label class="f"><span>ملاحظة (رقم الطلب، الجهة…)</span><input type="text" id="aNote"></label>
+  <button class="btn pri" id="aOk">إضافة</button>
+</div></div>
+
+<div class="modal" id="mList"><div class="box">
+  <div class="mh"><h2>📋 قائمة أسماء</h2><button class="x" data-close>✕</button></div>
+  <p class="muted" style="margin-top:0">سطر لكل مستلم: <span class="mono">الاسم، البريد، الجوال</span> (البريد والجوال اختياريان). تقدر تلصقها من Excel.</p>
+  <textarea id="lText" style="min-height:200px" placeholder="محمد العتيبي، m@example.com، 0550000000&#10;سارة القحطاني، s@example.com"></textarea>
+  <button class="btn pri" id="lOk" style="margin-top:8px">إضافة الكل</button>
+</div></div>
+
+<div class="modal" id="mCorner"><div class="box wide">
+  <div class="mh"><h2>📐 حدد زوايا الصفحة أو الشاشة</h2><button class="x" data-close>✕</button></div>
+  <p class="muted" style="margin-top:0">اسحب النقاط الأربع إلى زوايا الصفحة/الصورة الظاهرة في الصورة (أعلى يمين، أعلى يسار، أسفل يسار، أسفل يمين). هذا يصحح الميلان ويرفع دقة الكشف كثيرًا.</p>
+  <div class="cornerwrap" id="cWrap"><canvas id="cCanvas"></canvas><svg id="cSvg"><polygon id="cPoly" fill="rgba(15,107,95,.15)" stroke="#2aa391" stroke-width="2"/></svg><div class="loupe" id="cLoupe"><canvas width="110" height="110"></canvas></div></div>
+  <div class="row" style="margin-top:10px">
+    <label class="f"><span>مقاس الأصل</span><select id="cSize"></select></label>
+    <button class="btn auto" id="cReset">↺ إعادة</button>
+    <button class="btn pri auto" id="cOk">✓ صحّح وافحص</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mWelcome"><div class="box">
+  <div class="mh"><h2>👋 أهلًا بك في بصمة</h2></div>
+  <p style="margin-top:0">بصمة يحمي أعمالك (كتب PDF، صور، فيديو) بثلاث طبقات من البصمات والعلامات المائية — مرئية وخفية — وكل نسخة تحمل هوية مستلمها. إذا تسربت، ارفعها في «كشف» ويطلع لك مين سرّبها.</p>
+  <label class="f"><span>اسمك أو اسم جهتك (يظهر كصاحب الحقوق)</span><input type="text" id="wOwner"></label>
+  <div class="note">🔑 تم إنشاء <b>مفتاح سري</b> خاص بك. كل البصمات الخفية مرتبطة به. خذ <b>نسخة احتياطية</b> من «السجل» بعد كل إصدار.</div>
+  <button class="btn pri big" id="wOk">ابدأ</button>
+</div></div>
+
+<div class="modal" id="mText"><div class="box">
+  <div class="mh"><h2 id="mTextH"></h2><button class="x" data-close>✕</button></div>
+  <div id="mTextB"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<!--@VENDOR-->
+<!--@APP-->
+</body>
+</html>
